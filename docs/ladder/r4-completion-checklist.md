@@ -220,6 +220,24 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   designs give Nullstellensatz only. Stop rule not triggered at `h = 1`, but the proved cases show the
   axioms to be useless there and give no leverage on R4. Lean plan in the report (not started). Next:
   the smallest open instance with decision tree queries only, on paper, under the stop rule.
+  Open range with decision tree queries, on paper (2026-11-20, docs only, report
+  `docs/ladder/rungs/r4-bkz-openrange-report.md`; hand arguments, not machine checked): the smallest
+  open instance (`t = n`, `B = 2 log2 n`, one query in `f`, height `log2 n` in `g`) is settled, the pin
+  holds there with linear degree. Method: a total edge labelling that violates Tseitin at one hidden
+  vertex answers all queries of all trees at once; the collision is found by counting; only the one
+  computation that is used is certified, by few edge labels that do not enclose the hidden vertex
+  (expansion); a restricted Tseitin bound follows from `tseitin_bool_degree_Fp_idx` by symmetry and
+  deduction. Full proof for queries decided by `s` edge labels, for all `t < 2^B` (Theorem A); sketch
+  for disjunctions of conjunctions of at most `eps0 log n` literals (Theorem B). The pigeonhole budget
+  problem of the previous report is not an obstruction. Of the other methods: a switching lemma is not
+  needed for narrow queries and is not in the literature for modulus `q` on this family for wide ones;
+  the operator method fails in the open range unless it is replaced by a point. The working method
+  needs local certificates and does not extend to `MOD_p` gates of large fan in: a single gate over
+  conjunctions of three literals is provably true from Tseitin in low degree and false at every such
+  labelling. What an extension needs is a coherent evaluation of wide `MOD_p` sums consistent with
+  Tseitin, the missing tool of R4 itself. **Verdict: retraction route: equivalent restatement of R4
+  for Tseitin, no new leverage. Route closed.** The pin `rwphp_tseitin_degree_target` stays as an open
+  statement; nothing accepted depends on it.
 - Stop rule: 3 failed attempts on one method kill that method branch.
 
 ## Phase 3: certify R4
