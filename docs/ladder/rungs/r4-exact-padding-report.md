@@ -116,9 +116,29 @@ explicit and not optimized.
   - PC degree: `/2624` and `q(q+4)`, instead of `/1312` and `q(q+3)`;
   - Pang: `n/(4 cC)`, instead of `n/cC` at the scales `8m^2`, and instead of
     `n/(2 cC)` in the earlier every-scale version.
-- Not done: exact-size versions of `C1.c1_tseitin_exp` and `c1_main`. `C1.exp_of_degree_R`
-  has the same `|V| ≤ 3nq` hypothesis and would need the same 4/3 copy. Its slack was
-  not checked.
+- Exact-size versions of `C1.c1_tseitin_exp` and `c1_main`: done, see the section below.
 - The 3-regular construction (even `n`) is not formalized.
 - Padding in the R4 sense of item (3) in dossier Section 12 (a formula-size measure) is
   not addressed. Only the vertex count is exact.
+
+## Follow-up: C1 at exact size (branch `r4/c1-exact`, file `C1Exact.lean`)
+
+Slack check for `C1.exp_of_degree_R` with `|V| ≤ 4nq`: the step needs `2D ≤ 9(K - 2d)` with
+`K = D/4`, i.e. `D ≥ 72d + 27`. The old floor `cDminR = 24d + 8(p-1)d + 2q + 1400` does
+not give this when `d = (p-1)ρ` is large (for `p = 2` it is `32ρ + ...`). So the slack
+is not enough in general, and the constant is adjusted explicitly:
+
+- `cDminR4 p q d = 72 d + 8 (p-1) d + 2q + 1400`, `cN0R4 = 2 + 1312 (q(q+3) + (q-1) cDminR4)`.
+  Only the size threshold changes; `cCR` is unchanged. `cN0_le_cN0R4`: `Pang.cN0 ≤ cN0R4` for `ρ ≥ 1`.
+- `C1.exp_of_degree_R4`: `exp_of_degree_R` with `|V| ≤ 4nq` and `cN0R4 ≤ n`.
+- `c1_tseitin_exp_exact`: for `n ≥ padFloor p q`, `ρ ≥ 1` and `cN0R4 p q ((p-1)ρ) ≤ nP`, where
+  `nP = (n - 2624q)/2`, every `R_ρ^p` refutation of `tcnf (padFam n) q b` has at least
+  `2^(nP / cCR)` nodes, and so at least `2^(n / (4 cCR))`.
+- `c1_main_exact`: for `(κ+1)ε < 1` there is `N0` such that for all `n ≥ N0`, `padFam n` has
+  exactly `n` vertices, degree at most `4`, is connected with inverse expansion `328`, and for
+  `1 ≤ ρ ≤ ε ln nP` every `R_ρ^p` refutation has at least `exp(nP^(1-(κ+1)ε))` nodes.
+  The bound is stated in `nP`, not `n`: the rank condition `ρ ≤ ε ln nP` and the exponent both use
+  `nP`. The proof reuses `real_chain` at `nP`, with `eventually_conditions` applied at `3ε` to get
+  the larger `cN0R4` threshold (`B0' ≤ 3 B0`).
+- Not done: a version of `c1_main_exact` with `ρ ≤ ε ln n` and exponent in `n` (it would lose a constant
+  in the exponent); an explicit-charge nonvacuous variant for C1.
