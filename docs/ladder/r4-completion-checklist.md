@@ -165,6 +165,17 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   `d log2 s + max(w, k d, 3d)` of `cnfAx F` plus the polynomials `prod (1 - g)` of the hypotheses
   (`FTree.tree_frege_pc_degree_hyp`, `FTree.tree_frege_size_of_degree_hyp`). Known mathematics. The
   Buss, Kolodziejczyk, Zdanowski weak pigeonhole hypothesis family is not defined, so no pin was added.
+  Hypothesis family, kernel checked (2026-11-20, `BKZHyp.lean`, report
+  `docs/ladder/rungs/r4-bkz-hyp-report.md`): the cedents `{f(u) != c}_{u<t}` of Buss, Kolodziejczyk,
+  Zdanowski (Theorem 45, read from the paper) for functions given by query trees, with `B` fresh bit
+  variables for `c` (`BKZ.famHyp`). They are conservative over the bit variables when `t < 2^B`
+  (`BKZ.famHyp_conservative`, `BKZ.famHyp_sat_iff`), lie in `DegS p d` and have at most `sigma h + B`
+  terms (`BKZ.famHyp_degS`, `BKZ.famHyp_card`). This covers decision trees and trees with `MOD_p`
+  queries, not the class `PV_2` with parity that Theorem 45 needs: those cedents are wide and the
+  relative degree theorem is void for them (the paper says the same). Open Frontier pin for decision
+  trees: `BKZFrontier.swphp_tseitin_degree_target` (degree `n^eps` for Tseitin plus the cedents); its
+  consequence for tree-like proofs is proved (`BKZ.tseitin_tree_size_of_degLB`). The pin is not in the
+  literature in this form and would not give R4.
 - Stop rule: 3 failed attempts on one method kill that method branch.
 
 ## Phase 3: certify R4
