@@ -177,6 +177,23 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   trees: `BKZFrontier.swphp_tseitin_degree_target` (degree `n^eps` for Tseitin plus the cedents); its
   consequence for tree-like proofs is proved (`BKZ.tseitin_tree_size_of_degLB`). The pin is not in the
   literature in this form and would not give R4.
+  Retraction form, kernel checked (2026-11-20, `BKZRetract.lean`, report
+  `docs/ladder/rungs/r4-bkz-retract-report.md`): the rWPHP axioms that the paper leaves to the reader
+  (remark after Theorem 45), reconstructed on paper and defined for witnessed query trees with `NP` type
+  queries over formulas of small degree, `MOD_p` gates included (`BKZ.retHyp`): fresh bits for the
+  argument `c`, an answer bit and witness bits per query position, narrow sequents "yes answer with
+  witness `z` implies `Q z`", "`Q z` implies yes answer", "the output is not `c`". They are
+  conservative over the new variables when the leaf labels of the trees of `f` are below `t < 2^B`
+  (`BKZ.rwphp_conservative`), lie in `DegS p d`, and have degree at most `(B + h + l + tau) d`
+  (`BKZ.retHyp_degree`). They are not "almost always true" (`BKZ.good_answer`), so Proposition 47 of
+  the paper does not apply to them either way. A first version, with the range of `f` bounded only
+  under assignments, refuted every unsatisfiable CNF in logarithmic degree (report Section 4.2, on
+  paper) and was corrected before the merge. Open Frontier pin: `BKZRetractFrontier.rwphp_tseitin_degree_target` (degree
+  `n^eps` for Tseitin plus these axioms at polylogarithmic parameters). With the paper's simulation
+  as an explicit unproved hypothesis (`BKZ.RwphpSim`, partly a reconstruction) it gives super
+  polynomial size for Tseitin at every depth (`BKZ.tseitin_superpoly_of_rwphp`). The pin is at least
+  as hard as R4 for Tseitin, not easier; no method for it is known. The reconstruction is not confirmed
+  by the paper; no novelty is claimed.
 - Stop rule: 3 failed attempts on one method kill that method branch.
 
 ## Phase 3: certify R4
