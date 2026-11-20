@@ -104,7 +104,7 @@ So each Pang node costs `O(p⁵|V|² + p⁶|V| + pW)` lines. `p` is prime (`[Fac
 
 ## Gate
 
-`scripts/check_axioms.sh` passed on the branch after merging main (main had not moved; still a93ef9c): build green, accepted tree sorry free (15 quarantined Frontier sorries, unchanged), 2809 names in `scripts/accepted_declarations.txt` (183 new), `CHECKED 2614 declarations with axiom dependencies`, all within `{propext, Classical.choice, Quot.sound}`.
+`scripts/check_axioms.sh` passed twice: on the branch before main moved (2614 declarations checked), and again after merging main at 318c3ba (r4/bkz-hyp): build green, accepted tree sorry free (17 quarantined Frontier sorries, all pre-existing), `CHECKED 2636 declarations with axiom dependencies`, all within `{propext, Classical.choice, Quot.sound}`. 183 names were added to `scripts/accepted_declarations.txt`.
 
 ## Best next step
 
