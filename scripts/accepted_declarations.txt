@@ -3189,6 +3189,31 @@ BKZ.wtHyp_length
 BKZ.tree_size_of_degLB_ret
 BKZ.log_pow_le_ceil_rpow
 BKZ.tseitin_superpoly_of_rwphp
+
+# R4 sep-sizes (2026-11-20): clean polynomial bound of the positive control, the conditional separation (BenSassonBD hypothesis), and link D (cnfSize of one-hot Tseitin, AC0pFregeLB from the degree statement plus RwphpSim)
+FModSep.combC_le
+FModSep.vtxC_three_le
+FModSep.tsN_cub_succ_le
+FModSep.tsConst
+FModSep.tsLines_cub_le
+FModSep.tsSizeConst
+FModSep.tsSize_factor_le
+FModSep.tseitin_cubFam_frefutes_poly
+FModSep.frefutes_one_poly
+FModSep.BenSassonBD
+FModSep.legacy_superpoly_of_benSassonBD
+FModSep.legacy_no_poly_family
+FModSep.separation_of_benSassonBD
+FModSep.cnfSize_union_le
+FModSep.cnfSize_tcnf_le
+FModSep.sepFam
+FModSep.sepFam_of_pos
+FModSep.sepFam_props
+FModSep.sepFam_lb
+FModSep.benSassonBD_bdFregeLB
+FModSep.ac0pFregeLB_of_rwphp
+
+# R4 exact-padding (2026-11-20): exact-size bounded-degree expanders padFam n and exact-size Tseitin bounds
 SATurday.ProofComplexity.padEmb_injective
 SATurday.ProofComplexity.mem_padPend
 SATurday.ProofComplexity.padPend_ext

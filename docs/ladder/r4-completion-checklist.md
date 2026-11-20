@@ -135,6 +135,7 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   depth 2. The unrestricted depth one statement is the open Frontier pin
   `FBridgeFrontier.depth1_tseitin_target`.
 - [ ] 2.4 Constant depth AC0[p] Frege (this is R4 itself).
+  Note (r4/sep-sizes): link D of the retraction route is now a Lean theorem (`FModSep.ac0pFregeLB_of_rwphp`, conditional on `RwphpTseitinDegLB` and `RwphpSim`); still open.
   Not done; open. Partial, kernel checked (2026-11-18, `PolyIndCalc.lean`, `FregeDegBridge.lean`, report
   `docs/ladder/rungs/r4-ac0p-fable-report.md`): a calculus `PIC` whose lines are disjunctions of 0/1 valued
   polynomials of degree at most `d` over F_p, with the size bound of `c1_main` (`PIC.pic_main`,
@@ -273,10 +274,17 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   bound (not formalized; no BD-Frege lower bound exists in Lean here) this separates the repaired pin
   from the legacy calculus; the Lean side of that separation is not proved. Standard upper bound, not
   new. See `docs/ladder/rungs/r4-pin-positive-report.md`, dossier Section 17 item 8.
+  Clean bounds, conditional separation and link D (branch r4/sep-sizes, `FregeModSep.lean`):
+  `tsLines p n 3 (3n) <= 80000 (p+1)^10 (n+1)^3`, `fSize <= 51840000 (p+1)^15 (n+1)^4`;
+  `BenSassonBD p` (hypothesis def) gives that `FRefutesLegacy p d` has no polynomial family on
+  `cubFam` Tseitin mod `p` while `FRefutes p 1` does (`separation_of_benSassonBD`); and
+  `ac0pFregeLB_of_rwphp`: `RwphpTseitinDegLB p q` + `RwphpSim p q` give `AC0pFregeLB p`
+  (closes link D in Lean; both hypotheses unproved). No lower bound is proved. See
+  `docs/ladder/rungs/r4-sep-sizes-report.md`, dossier Section 17 item 9.
 - [ ] 3.3 Independent expert review of statement fidelity.
   Note (r4/exact-padding, 2026-11-20): referee follow-up 6 (padding) is done at exact size. `padFam n` has exactly `n`
   vertices (n >= 288), max degree <= 4, is connected, and has inverse expansion 328. On it, PC degree, tree-like and
   dag-like Res(lin F_p), and Pang's 2^(n/(4 cC)) bound hold for every n >= padFloor p q (`PadExact.lean`). The padding
   is by pendant leaves (mild). C1 exact-size and 3-regular versions are not done. See
-  `docs/ladder/rungs/r4-exact-padding-report.md`, dossier Section 17 item 9.
+  `docs/ladder/rungs/r4-exact-padding-report.md`, dossier Section 17 item 10.
 - [ ] 3.4 Human gate: R4 certified.

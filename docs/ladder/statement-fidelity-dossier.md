@@ -1087,21 +1087,33 @@ Done in branch r4/pin-positive (2026-11-20; report `docs/ladder/rungs/r4-pin-pos
    (`FModElim.BDFregeLB` is only a definition), so that half is not a Lean theorem. Also: Tseitin mod `p` (`q = p`) cannot witness
    `AC0pFregeLB p`, as expected.
 
+Done in branch r4/sep-sizes (2026-11-20; report `docs/ladder/rungs/r4-sep-sizes-report.md`; `FregeModSep.lean`, namespace `FModSep`):
+
+9. Clean bound, conditional separation, link D. (a) `tsLines_cub_le`: `tsLines p n 3 (3n) <= tsConst p * (n+1)^3`, `tsConst p = 80000 (p+1)^10`;
+   `tseitin_cubFam_frefutes_poly`: `fSize L <= tsSizeConst p * (n+1)^4`, `tsSizeConst p = 51840000 (p+1)^15`, `n = 8m^2`; `frefutes_one_poly`:
+   `fSize L <= n^5` for large `m`. (b) `BenSassonBD p` (a `def`, used only as a hypothesis, not proved): MOD-free bounded-depth refutations of
+   `tcnf (cubFam m) p (tseitinCharge1 ..)` have size above every `n^c`. `legacy_superpoly_of_benSassonBD` (through `FModElim.frefutes_elim_mod`),
+   `legacy_no_poly_family`, and `separation_of_benSassonBD` (repaired calculus: `n^5` at depth 1, unconditional; legacy calculus: no polynomial
+   family at any depth, conditional). `benSassonBD_bdFregeLB`: the hypothesis gives `FModElim.BDFregeLB p`. (c) Link D: `cnfSize_tcnf_le`
+   (`cnfSize (tcnf G q b) <= |E| q + 2|E| q^2 + n q^D D` for degree `<= D`), the explicit family `sepFam q` (polynomial `cnfSize`, unsatisfiable,
+   `sepFam_props`), and `ac0pFregeLB_of_rwphp`: `BKZ.RwphpTseitinDegLB p q` and `BKZ.RwphpSim p q` give `AC0pFregeLB p` (both hypotheses
+   unproved). The separation is conditional on a lower bound that is not formalized; nothing here proves a lower bound.
+
 Done in branch r4/exact-padding (2026-11-20; report `docs/ladder/rungs/r4-exact-padding-report.md`):
 
-9. Exact-size padding (referee follow-up 6). `PadExact.lean`: `padFam n : FinGraph n` has exactly `n` vertices. It is
-   `cubFam m` with `m = ⌊√(n/8)⌋` on the first `8m²` vertices, plus pendant leaves `{i, 8m² + i}` for the remaining
-   `n - 8m² < 8m²` vertices. `padFam_expander`: for `n ≥ 288` it has max degree at most `4`, is connected, and satisfies
-   `HasExpansionInv (padFam n) (2 * mggF2CubK)` (inverse expansion `328`). This uses the general lemma
-   `padGraph_expansion`: pendant padding up to doubling the size turns inverse expansion `k` into `2k`. No parity
-   condition is needed; the graph is not regular. Exact-size bounds for `n ≥ padFloor p q` (explicit):
-   `tseitin_bool_degree_Fp_exact` (PC degree `((n-2)/2624 - q(q+4))/(q-1)`), `reslin_tseitin_size_exact`,
-   `reslin_tseitin_dag_size_exact`, `tseitin_dag_exp_exact` (every `Pang.Refutation` has at least `2^(n/(4 cC))`
-   nodes), and `tseitin_dag_exp_exact_nonvacuous` (explicit charge, unsatisfiable, refutation exists). Pang's parameter
-   lemma was copied as `Pang.exp_of_degree4`, with `|V| ≤ 4nq` in place of `3nq` and the same `cC`. Caveats: the leaves
-   make the padding mild, since the hardness comes from the `8m²`-vertex core. The constants are worse. `C1` exact-size
-   versions and a 3-regular (even `n`) construction are not done. Section 12 item (3) (formula-size padding) is
-   unchanged.
+10. Exact-size padding (referee follow-up 6). `PadExact.lean`: `padFam n : FinGraph n` has exactly `n` vertices. It is
+    `cubFam m` with `m = ⌊√(n/8)⌋` on the first `8m²` vertices, plus pendant leaves `{i, 8m² + i}` for the remaining
+    `n - 8m² < 8m²` vertices. `padFam_expander`: for `n ≥ 288` it has max degree at most `4`, is connected, and satisfies
+    `HasExpansionInv (padFam n) (2 * mggF2CubK)` (inverse expansion `328`). This uses the general lemma
+    `padGraph_expansion`: pendant padding up to doubling the size turns inverse expansion `k` into `2k`. No parity
+    condition is needed; the graph is not regular. Exact-size bounds for `n ≥ padFloor p q` (explicit):
+    `tseitin_bool_degree_Fp_exact` (PC degree `((n-2)/2624 - q(q+4))/(q-1)`), `reslin_tseitin_size_exact`,
+    `reslin_tseitin_dag_size_exact`, `tseitin_dag_exp_exact` (every `Pang.Refutation` has at least `2^(n/(4 cC))`
+    nodes), and `tseitin_dag_exp_exact_nonvacuous` (explicit charge, unsatisfiable, refutation exists). Pang's parameter
+    lemma was copied as `Pang.exp_of_degree4`, with `|V| ≤ 4nq` in place of `3nq` and the same `cC`. Caveats: the leaves
+    make the padding mild, since the hardness comes from the `8m²`-vertex core. The constants are worse. `C1` exact-size
+    versions and a 3-regular (even `n`) construction are not done. Section 12 item (3) (formula-size padding) is
+    unchanged.
 
 Earlier text of this section (before r4/pang-constdepth), kept for the record; its item 1 scoping is superseded by item 1 above:
 
