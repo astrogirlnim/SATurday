@@ -142,6 +142,7 @@ import Theory.ProofComplexity.ReviewFollowups
 import Theory.ProofComplexity.ReviewNonvacuity
 import Theory.ProofComplexity.ReviewPadding
 import Theory.ProofComplexity.PadExact
+import Theory.ProofComplexity.C1Exact
 
 /-!
 # SATurday Theory Library

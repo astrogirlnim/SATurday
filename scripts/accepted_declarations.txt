@@ -3248,3 +3248,8 @@ SATurday.ProofComplexity.tseitin_dag_exp_exact
 SATurday.ProofComplexity.tseitin_dag_exp_exact_nonvacuous
 Pang.six_le_sq_add_nine
 Pang.exp_of_degree4
+SATurday.ProofComplexity.c1_tseitin_exp_exact
+SATurday.ProofComplexity.c1_main_exact
+C1.exp_of_degree_R4
+C1.cN0R4_eq
+C1.cN0_le_cN0R4

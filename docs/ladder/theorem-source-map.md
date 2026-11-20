@@ -79,4 +79,5 @@ This is the declaration-to-source mapping promised in `docs/ladder/expert-review
 | `reslin_tseitin_dag_size_exact` | `ProofComplexity/PadExact.lean` | see accepted list | Khaniki, ECCC TR20-034 | dag-like Res(lin F_p) at exactly n vertices | new |
 | `tseitin_dag_exp_exact` | `ProofComplexity/PadExact.lean` | see accepted list | Pang, arXiv 2610.00837 | Theorem 7.2(b) at exactly n vertices, constant 4 cC | new |
 | `tseitin_dag_exp_exact_nonvacuous` | `ProofComplexity/PadExact.lean` | see accepted list | Pang, arXiv 2610.00837 | same, explicit charge, unsat, refutation exists | new |
+| `c1_tseitin_exp_exact`, `c1_main_exact` (`C1.exp_of_degree_R4`) | `ProofComplexity/C1Exact.lean` | see accepted list | none (bespoke rank-`ρ` calculus; see `C1.c1_main`) | C1 bounds on `padFam n` at exactly `n` vertices; threshold constant `24d` raised to `72d` | new |
 | `Pang.exp_of_degree4` | `ProofComplexity/PadExact.lean` | see accepted list | none | exp_of_degree with |V| <= 4nq | new |

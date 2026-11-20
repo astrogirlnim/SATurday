@@ -1111,9 +1111,12 @@ Done in branch r4/exact-padding (2026-11-20; report `docs/ladder/rungs/r4-exact-
     `reslin_tseitin_dag_size_exact`, `tseitin_dag_exp_exact` (every `Pang.Refutation` has at least `2^(n/(4 cC))`
     nodes), and `tseitin_dag_exp_exact_nonvacuous` (explicit charge, unsatisfiable, refutation exists). Pang's parameter
     lemma was copied as `Pang.exp_of_degree4`, with `|V| ≤ 4nq` in place of `3nq` and the same `cC`. Caveats: the leaves
-    make the padding mild, since the hardness comes from the `8m²`-vertex core. The constants are worse. `C1` exact-size
-    versions and a 3-regular (even `n`) construction are not done. Section 12 item (3) (formula-size padding) is
-    unchanged.
+    make the padding mild, since the hardness comes from the `8m²`-vertex core. The constants are worse. A 3-regular
+    (even `n`) construction is not done. Section 12 item (3) (formula-size padding) is unchanged. Follow-up (branch
+    r4/c1-exact, `C1Exact.lean`): `C1.exp_of_degree_R4` (`|V| ≤ 4nq`; the slack in `cDminR` was not enough for large
+    `ρ`, so `24d` is raised to `72d`, giving `cDminR4`, `cN0R4`; `cCR` unchanged), `c1_tseitin_exp_exact` (every
+    `R_ρ^p` refutation of `tcnf (padFam n) q b` has at least `2^(nP/cCR)`, hence `2^(n/(4 cCR))`, nodes, with
+    `nP = (n-2624q)/2`) and `c1_main_exact` (eventually in `n`, bound `exp(nP^(1-(κ+1)ε))` for `1 ≤ ρ ≤ ε ln nP`).
 
 Earlier text of this section (before r4/pang-constdepth), kept for the record; its item 1 scoping is superseded by item 1 above:
 
