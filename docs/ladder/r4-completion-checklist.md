@@ -199,5 +199,11 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   bound (`FModElim.ac0pFregeLBLegacy_iff`). See dossier Section 17 item 6 and
   `docs/ladder/rungs/r4-pin-repair-report.md`. `r4_target` is unchanged in text, but its meaning
   changed through `FStep`; local gate rerun after the repair (see report). Remote CI still unobserved.
+  MOD-gate library for the repaired pin and the Pang embedding (branch r4/frege-modlib): additivity,
+  subtraction, permutation, insertion/deletion of `p` copies, scaling and the residue case split are
+  derivable in `FStep` with explicit polynomial line, depth and size bounds (`FregeModLib.lean`), and
+  `FModPang.pang_to_frefutes` sends a `Pang.Refutation` to `FRefutes p 1` with polynomial overhead
+  (`FregeModPang.lean`). Non-vacuity/fidelity evidence only: it transfers lower bounds from the pin
+  to Pang, not conversely. See `docs/ladder/rungs/r4-frege-modlib-report.md`, dossier Section 17 item 7.
 - [ ] 3.3 Independent expert review of statement fidelity.
 - [ ] 3.4 Human gate: R4 certified.
