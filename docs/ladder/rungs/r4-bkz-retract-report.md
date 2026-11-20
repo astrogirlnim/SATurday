@@ -461,4 +461,8 @@ lower bound for the smallest non trivial instance: one `NP` type query with `MOD
   paragraph under 2.4). No existing Lean file was edited.
 - Web: the paper (author's copy); one search for the conservativity result; one further paper
   opened (Jerabek 2007, see Section 1). Nothing pushed.
-- Merge and gate: see the handback message and `git log`.
+- Gate: `scripts/check_axioms.sh` PASS on the branch at 5c3570b, after merging main ba1c574
+  (r4/frege-modlib) into it: build green, no `sorry` outside Frontier files, 2673 declarations
+  with axiom dependencies checked, all within propext, Classical.choice, Quot.sound. The only
+  change after the gate run is this log entry (documentation).
+- Merge into local main: see the handback message and `git log`.
