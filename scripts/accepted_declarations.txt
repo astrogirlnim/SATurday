@@ -3142,3 +3142,50 @@ FModTseitin.tsBd
 FModTseitin.tseitin_frefutes
 FModTseitin.tsLines_mono
 FModTseitin.tseitin_cubFam_frefutes
+
+# R4 bkz-retract (2026-11-20): retraction weak pigeonhole hypotheses (rWPHP, remark after Theorem 45
+# of Buss, Kolodziejczyk, Zdanowski) for functions given by witnessed query trees (NP type queries
+# with answer and witness variables); meaning, soundness, non vacuity (conservative over the new
+# variables when f takes values below t < 2^B), fragment, term bound, degree bound, sequent count,
+# conditional tree-like size bound, and the implication (degree statement + simulation hypothesis)
+# => super polynomial size for Tseitin at every depth. RwphpTseitinDegLB and RwphpSim are
+# definitions; the pin BKZRetractFrontier.rwphp_tseitin_degree_target is a Frontier sorry and is
+# not listed. The write-up of the axioms is a reconstruction; no novelty claimed.
+BKZ.eval_mem_leaves
+BKZ.eval_bind
+BKZ.wt_eval_congr
+BKZ.ceq_iff
+BKZ.exists_ceq
+BKZ.ceq_unique
+BKZ.wtHyp_ext
+BKZ.seqSat_of_not_ctx
+BKZ.wtHyp_sat
+BKZ.good_answer
+BKZ.good_eval
+BKZ.good_congr
+BKZ.exists_update
+BKZ.exists_good
+BKZ.retHyp_sat
+BKZ.retHyp_sound
+BKZ.retHyp_conservative
+BKZ.retr_fix
+BKZ.run_mem_leaves
+BKZ.run_bind
+BKZ.retr_fix_run
+BKZ.rwphp_conservative
+BKZ.rwphp_not_pcd_of_sat
+BKZ.wtHyp_degS
+BKZ.card_trS_le_tlen
+BKZ.len_flatMap_vars
+BKZ.tlen_bits
+BKZ.wtHyp_tlen
+BKZ.trL_len_var
+BKZ.trL_len_mod
+BKZ.hypPoly_degree_le
+BKZ.retHyp_degS
+BKZ.retHyp_card
+BKZ.retHyp_degree
+BKZ.wtHyp_length
+BKZ.tree_size_of_degLB_ret
+BKZ.log_pow_le_ceil_rpow
+BKZ.tseitin_superpoly_of_rwphp
