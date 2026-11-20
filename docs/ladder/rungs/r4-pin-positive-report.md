@@ -61,7 +61,7 @@ What the result does *not* say:
 
 ## Gate
 
-`scripts/check_axioms.sh` passed on the branch after merging main at cccd117 (r4/bkz-retract). The build was green, and the accepted tree has no sorries outside the 19 quarantined Frontier sorries, all pre-existing. `CHECKED 2715 declarations with axiom dependencies`, all within `{propext, Classical.choice, Quot.sound}`. 47 `FModTseitin.*` names were added to `scripts/accepted_declarations.txt`.
+`scripts/check_axioms.sh` passed on the branch after merging main at cccd117 (r4/bkz-retract). The build was green, and the accepted tree has no sorries outside the 19 quarantined Frontier sorries, all pre-existing. `CHECKED 2715 declarations with axiom dependencies`, all within `{propext, Classical.choice, Quot.sound}`. It was rerun after merging main at ad972f3 (docs only) and passed again with the same counts; main then moved to 723d2ca (docs only, merged; the Lean tree is identical to the one gated). 47 `FModTseitin.*` names were added to `scripts/accepted_declarations.txt`.
 
 ## Best next step
 
