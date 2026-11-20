@@ -1052,6 +1052,25 @@ Done in branch r4/pin-repair (2026-11-20, owner-approved change of accepted decl
    is now the standard one. Item 1 of the Pang direction (MOD-gate library for `FRefutes p 2`) is now
    possible in principle and is the next work. It has not been done.
 
+Done in branch r4/frege-modlib (2026-11-20; report `docs/ladder/rungs/r4-frege-modlib-report.md`):
+
+7. MOD-gate library and the Pang direction for the repaired pin. `FregeModLib.lean` (`FModLib`) derives in `FStep`, as bounded
+   dag-like derivations with explicit line counts (`m = |l|`, `m' = |l'|`): residue congruence (`mod_congr`, `17(m+1)`), additivity
+   `MOD_r(l), MOD_s(l') ⊢ MOD_{r+s}(l ++ l')` (`mod_add`, `p(19m+2) + 34m + 17m' + 40`), subtraction (`mod_split`, same), permutation
+   invariance (`mod_perm`, `100p(m+1)² + 34m + 40`), insertion and deletion of `p` copies (`mod_insert`, `mod_delete`,
+   `p(19p+2) + 42p + 17m + 50`), scaling `MOD_r(l) ⊢ MOD_{cr}(l^c)` (`mod_scale`, `2 + c(p(19m+2) + 17(c+2)(m+1) + 43)`), and the case
+   split `⊢ MOD_0(l), …, MOD_{p-1}(l)` (`mod_cases`, `2 + m(10p+5)`; `mod_cases_or` for the single `OR` formula, one level deeper).
+   Depth is that of the gates in the statement (plus one for `mod_cases_or`); lines have at most 5 formulas (`2p+1` for `mod_cases`);
+   `db_proof` and the `*_fproof` corollaries turn each into `FProof` with `FDepthLe` and `fSize ≤ lines · width · gate size`.
+   `FregeModPang.lean`: `FModPang.pang_to_frefutes`: a `Pang.Refutation Φ V p` with `S` nodes, lines of at most `W` equations and
+   clauses of `Φ` of width at most `W` gives `FRefutes p 1 Φ L` (depth 1, so also depth 2) with
+   `|L| ≤ S · stepC p (2p²|V|) W` (`O(p⁵|V|² + p⁶|V| + pW)` per node) and `fSize L ≤ |L|-bound · (W+2p+6)(2p²|V| + 2W + p + 1)`.
+   An equation `c + Σ c_v x_v = 0` becomes `MOD_{p,(-c).val}` of `x_v` repeated `c_v.val` times; `comb` is simulated by scaling,
+   additivity, a permutation and the subtraction of `p` copies of a block. This is the standard simulation, not new. Direction: lower
+   bounds for `FRefutes p 1` transfer to `Pang.Refutation`, not conversely; no lower bound for the pin follows from the proved Pang or
+   `R_ρ^p` bounds. Item 5's obstruction (legacy calculus) is gone, as expected after item 6. Not done: the converse; a named
+   polynomial-size family in `FRefutes p 1` (needs a Lean `Pang.Refutation` upper bound).
+
 Earlier text of this section (before r4/pang-constdepth), kept for the record; its item 1 scoping is superseded by item 1 above:
 
 Not done, each several sessions:
