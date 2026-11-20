@@ -2882,7 +2882,6 @@ SATurday.ProofComplexity.FModRepair.d_insert
 SATurday.ProofComplexity.FModRepair.d_mod_congr
 SATurday.ProofComplexity.FModRepair.g0_not_model
 SATurday.ProofComplexity.FModRepair.sig_fails
-SATurday.ProofComplexity.FModElim.ac0pFregeLB_iff
 
 # R4 bkz-hyp (2026-11-20): weak surjective pigeonhole hypothesis cedents {f(u) != c}_{u<t} of Buss,
 # Kolodziejczyk, Zdanowski (Theorem 45 / Section 6) for functions given by query trees; meaning,
