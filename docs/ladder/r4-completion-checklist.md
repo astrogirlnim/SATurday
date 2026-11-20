@@ -194,6 +194,17 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   polynomial size for Tseitin at every depth (`BKZ.tseitin_superpoly_of_rwphp`). The pin is at least
   as hard as R4 for Tseitin, not easier; no method for it is known. The reconstruction is not confirmed
   by the paper; no novelty is claimed.
+  Link B on paper (2026-11-20, docs only, report `docs/ladder/rungs/r4-bkz-linkb-report.md`): the
+  conservativity behind the paper's remark is Jerabek, "Approximate counting by hashing in bounded
+  arithmetic" (JSL 74, 2009), Theorem 2.1: `S^2_2 + sWPHP(PV_2)` is `forall Sigma^b_2`-conservative
+  over `T^1_2 + rWPHP(PV_2)`, relativized. Its proof (Jerabek, APAL 129, 2004, Proposition 1.14,
+  after Thapen) gives one instance with the range clamped and no parameters beyond the free variables.
+  The relativization to level 1 and to the parity oracle is asserted by the authors, not printed as a
+  proof. The unfolding into the sequents of `BKZ.retHyp` is written out on paper with all parameters
+  polylogarithmic in the proof size (exponents depend on the depth and are not explicit in the paper);
+  the passage from the pinned calculus to the paper's system is sketched. `BKZ.RwphpSim` is the
+  correct statement, weaker than what the paper gives, and needs no change; it is still a hypothesis
+  in Lean. The retraction route is not closed by link B. Link A (the degree pin) is unchanged and open.
 - Stop rule: 3 failed attempts on one method kill that method branch.
 
 ## Phase 3: certify R4
