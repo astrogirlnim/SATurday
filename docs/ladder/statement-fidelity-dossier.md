@@ -1071,6 +1071,22 @@ Done in branch r4/frege-modlib (2026-11-20; report `docs/ladder/rungs/r4-frege-m
    `R_ρ^p` bounds. Item 5's obstruction (legacy calculus) is gone, as expected after item 6. Not done: the converse; a named
    polynomial-size family in `FRefutes p 1` (needs a Lean `Pang.Refutation` upper bound).
 
+Done in branch r4/pin-positive (2026-11-20; report `docs/ladder/rungs/r4-pin-positive-report.md`):
+
+8. Positive control for the repaired pin. `FregeModTseitin.lean` (`FModTseitin`): `tseitin_frefutes`: for prime `p`, `G : FinGraph n`
+   with all degrees ≤ `D`, and `Σ_v b_v ≠ 0`, the one-hot CNF `tcnf G p b` (Tseitin mod `q` at `q = p`, the lower bounds' encoding)
+   has `FRefutes p 1` refutations with `|L| ≤ tsLines p n D |E| = n·((p+1)^D(3D + 20N + p + 13) + combC p N + 6) + 5`,
+   `N = tsN p |E| = 2p³|E|`, and `fSize L ≤ |L|-bound · (D + 2p + 6)(N + 2p + 2D + 6)`; `tseitin_cubFam_frefutes` specializes to
+   `cubFam m` (`D = 3`, `|E| ≤ 3n`; `O(p⁷n³)` lines). Proof: each vertex equation `MOD_{p,b_v}` (the `FModPang.trF` gate of
+   `Σ_e ±y_e − b_v`) is derived from the clauses by a `(p+1)^D` case tree over the edge values (alo clauses and `OR`-left; at a leaf
+   either the forbidden-labelling clause closes the branch or the gate is evaluated, other atoms refuted by amo clauses), then the
+   gates are summed with `FModPang.comb_core` to `MOD_{p,Σb}()`, refuted by the axiom. This closes the "named polynomial-size family"
+   item of 7 (without a `Pang.Refutation`). Standard upper bound, not new. Meaning: with Ben-Sasson's bounded-depth Frege lower bound
+   for Tseitin mod `p` on expanders (not formalized) and `FModElim.frefutes_elim_mod`, the legacy calculus has no polynomial
+   refutations of this family while the repaired one does. The repository has no formalized bounded-depth Frege lower bound
+   (`FModElim.BDFregeLB` is only a definition), so that half is not a Lean theorem. Also: Tseitin mod `p` (`q = p`) cannot witness
+   `AC0pFregeLB p`, as expected.
+
 Earlier text of this section (before r4/pang-constdepth), kept for the record; its item 1 scoping is superseded by item 1 above:
 
 Not done, each several sessions:

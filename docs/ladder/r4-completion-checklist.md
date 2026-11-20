@@ -248,5 +248,12 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   `FModPang.pang_to_frefutes` sends a `Pang.Refutation` to `FRefutes p 1` with polynomial overhead
   (`FregeModPang.lean`). Non-vacuity/fidelity evidence only: it transfers lower bounds from the pin
   to Pang, not conversely. See `docs/ladder/rungs/r4-frege-modlib-report.md`, dossier Section 17 item 7.
+  Positive control (branch r4/pin-positive): `FModTseitin.tseitin_frefutes` gives depth-1
+  `FRefutes p` refutations of one-hot Tseitin mod `p` (`tcnf G p b`, prime `p`, nonzero total
+  charge, degree ≤ D) with at most `tsLines p n D |E|` lines (`O(n|E|²)` for fixed `p`, `D`);
+  `tseitin_cubFam_frefutes` for the `cubFam` expanders. With Ben-Sasson's bounded-depth Frege lower
+  bound (not formalized; no BD-Frege lower bound exists in Lean here) this separates the repaired pin
+  from the legacy calculus; the Lean side of that separation is not proved. Standard upper bound, not
+  new. See `docs/ladder/rungs/r4-pin-positive-report.md`, dossier Section 17 item 8.
 - [ ] 3.3 Independent expert review of statement fidelity.
 - [ ] 3.4 Human gate: R4 certified.
