@@ -1087,6 +1087,18 @@ Done in branch r4/pin-positive (2026-11-20; report `docs/ladder/rungs/r4-pin-pos
    (`FModElim.BDFregeLB` is only a definition), so that half is not a Lean theorem. Also: Tseitin mod `p` (`q = p`) cannot witness
    `AC0pFregeLB p`, as expected.
 
+Done in branch r4/sep-sizes (2026-11-20; report `docs/ladder/rungs/r4-sep-sizes-report.md`; `FregeModSep.lean`, namespace `FModSep`):
+
+9. Clean bound, conditional separation, link D. (a) `tsLines_cub_le`: `tsLines p n 3 (3n) <= tsConst p * (n+1)^3`, `tsConst p = 80000 (p+1)^10`;
+   `tseitin_cubFam_frefutes_poly`: `fSize L <= tsSizeConst p * (n+1)^4`, `tsSizeConst p = 51840000 (p+1)^15`, `n = 8m^2`; `frefutes_one_poly`:
+   `fSize L <= n^5` for large `m`. (b) `BenSassonBD p` (a `def`, used only as a hypothesis, not proved): MOD-free bounded-depth refutations of
+   `tcnf (cubFam m) p (tseitinCharge1 ..)` have size above every `n^c`. `legacy_superpoly_of_benSassonBD` (through `FModElim.frefutes_elim_mod`),
+   `legacy_no_poly_family`, and `separation_of_benSassonBD` (repaired calculus: `n^5` at depth 1, unconditional; legacy calculus: no polynomial
+   family at any depth, conditional). `benSassonBD_bdFregeLB`: the hypothesis gives `FModElim.BDFregeLB p`. (c) Link D: `cnfSize_tcnf_le`
+   (`cnfSize (tcnf G q b) <= |E| q + 2|E| q^2 + n q^D D` for degree `<= D`), the explicit family `sepFam q` (polynomial `cnfSize`, unsatisfiable,
+   `sepFam_props`), and `ac0pFregeLB_of_rwphp`: `BKZ.RwphpTseitinDegLB p q` and `BKZ.RwphpSim p q` give `AC0pFregeLB p` (both hypotheses
+   unproved). The separation is conditional on a lower bound that is not formalized; nothing here proves a lower bound.
+
 Earlier text of this section (before r4/pang-constdepth), kept for the record; its item 1 scoping is superseded by item 1 above:
 
 Not done, each several sessions:
