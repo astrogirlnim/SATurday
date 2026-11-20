@@ -1260,8 +1260,9 @@ theorem step_sim {F : CNF} {prev : List Seq} {S : Seq}
       ∃ Ls₂, Ext F V d Ls Ls₂ (10 * (wS S + M)) ∧ trS p S ∈ Ls₂ := by
     intro φ s hmem hev
     exact fin (reach_valid h (fun a => by rw [eval_sg_val, if_pos (hev a)]) G hmem) (by omega)
-  rcases hstep with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | rfl | ⟨r, hr, rfl⟩ | ⟨r, φ, l, rfl⟩ |
-      ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨T, hT, h1, h2⟩ | ⟨φ, h1, h2⟩ |
+  rcases hstep with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | ⟨r0, hr0, rfl⟩ | ⟨r, hr, rfl⟩ |
+      ⟨r, s, φ, l, hrs, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, s, φ, l, hrs, rfl⟩ | ⟨r, φ, l, rfl⟩ |
+      ⟨T, hT, h1, h2⟩ | ⟨φ, h1, h2⟩ |
       ⟨φ, Γ, Δ, rfl, h1⟩ | ⟨φ, Γ, Δ, rfl, h1⟩ | ⟨l, Γ, Δ, φ, hφ, rfl, h1⟩ | ⟨l, Γ, Δ, rfl, h1⟩ |
       ⟨l, Γ, Δ, rfl, h1⟩ | ⟨l, Γ, Δ, φ, hφ, rfl, h1⟩
   · -- clause axiom
@@ -1320,8 +1321,8 @@ theorem step_sim {F : CNF} {prev : List Seq} {S : Seq}
       obtain ⟨ψ, hψ, -⟩ := Fm.eval_or.1 h6
       simp at hψ
   · -- ⊢ MOD_0()
-    refine hvalid (.mod 0 []) true (mem_trS.2 (Or.inr ⟨.mod 0 [], by simp, ?_⟩))
-      (fun a => Fm.eval_mod.2 (by rw [Fm.cnt_nil]))
+    refine hvalid (.mod r0 []) true (mem_trS.2 (Or.inr ⟨.mod r0 [], by simp, ?_⟩))
+      (fun a => Fm.eval_mod.2 (by rw [Fm.cnt_nil, Nat.zero_mod, hr0]))
     rw [trL_mod]; simp
   · -- MOD_r() ⊢, r ≠ 0
     refine hvalid (.mod r []) false (mem_trS.2 (Or.inl ⟨.mod r [], by simp, ?_⟩)) (fun a => ?_)
@@ -1334,15 +1335,15 @@ theorem step_sim {F : CNF} {prev : List Seq} {S : Seq}
   · -- MOD_r(φ, l), φ ⊢ MOD_{r-1}(l)
     have hμ : pd p (.mod r (φ :: l)) ≤ d := by
       have := hd.1 (.mod r (φ :: l)) (by simp); rwa [td_mod] at this
-    have hs := hsat (S' := ([.mod r (φ :: l), φ], [.mod (r + p - 1) l])) (by
+    have hs := hsat (S' := ([.mod r (φ :: l), φ], [.mod s l])) (by
       unfold FStep
-      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨r, φ, l, rfl⟩)))))))
-    have := size_le_wS (S := ([.mod r (φ :: l), φ], [.mod (r + p - 1) l])) (φ := φ) (by simp)
-    refine fin (reach_modax h G (.mod r (φ :: l)) φ (.mod (r + p - 1) l) false true hμ
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨r, s, φ, l, hrs, rfl⟩)))))))
+    have := size_le_wS (S := ([.mod r (φ :: l), φ], [.mod s l])) (φ := φ) (by simp)
+    refine fin (reach_modax h G (.mod r (φ :: l)) φ (.mod s l) false true hμ
       (hV _ (by simp)) ((pd_le_mod (by simp)).trans hμ) (hV _ (by simp)) ?_ ?_ ?_ ?_) (by omega)
     · exact mem_trS.2 (Or.inl ⟨.mod r (φ :: l), by simp, by rw [trL_mod]; simp [sg]⟩)
     · exact fun g hg => mem_trS.2 (Or.inl ⟨φ, by simp, hg⟩)
-    · exact mem_trS.2 (Or.inr ⟨.mod (r + p - 1) l, by simp, by rw [trL_mod]; simp⟩)
+    · exact mem_trS.2 (Or.inr ⟨.mod s l, by simp, by rw [trL_mod]; simp⟩)
     · intro a h1 h2
       obtain ⟨ψ, hψ, he⟩ := hs a (by
         intro χ hχ; simp at hχ; rcases hχ with rfl | rfl
@@ -1371,16 +1372,16 @@ theorem step_sim {F : CNF} {prev : List Seq} {S : Seq}
   · -- φ, MOD_{r-1}(l) ⊢ MOD_r(φ, l)
     have hν : pd p (.mod r (φ :: l)) ≤ d := by
       have := hd.2 (.mod r (φ :: l)) (by simp); rwa [td_mod] at this
-    have hμ : pd p (.mod (r + p - 1) l) ≤ d := by
-      have := hd.1 (.mod (r + p - 1) l) (by simp); rwa [td_mod] at this
-    have hs := hsat (S' := ([φ, .mod (r + p - 1) l], [.mod r (φ :: l)])) (by
+    have hμ : pd p (.mod s l) ≤ d := by
+      have := hd.1 (.mod s l) (by simp); rwa [td_mod] at this
+    have hs := hsat (S' := ([φ, .mod s l], [.mod r (φ :: l)])) (by
       unfold FStep
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        (Or.inl ⟨r, φ, l, rfl⟩)))))))))
-    have := size_le_wS (S := ([φ, .mod (r + p - 1) l], [.mod r (φ :: l)])) (φ := φ) (by simp)
-    refine fin (reach_modax h G (.mod (r + p - 1) l) φ (.mod r (φ :: l)) false true hμ
+        (Or.inl ⟨r, s, φ, l, hrs, rfl⟩)))))))))
+    have := size_le_wS (S := ([φ, .mod s l], [.mod r (φ :: l)])) (φ := φ) (by simp)
+    refine fin (reach_modax h G (.mod s l) φ (.mod r (φ :: l)) false true hμ
       (hV _ (by simp)) ((pd_le_mod (by simp)).trans hν) (hV _ (by simp)) ?_ ?_ ?_ ?_) (by omega)
-    · exact mem_trS.2 (Or.inl ⟨.mod (r + p - 1) l, by simp, by rw [trL_mod]; simp [sg]⟩)
+    · exact mem_trS.2 (Or.inl ⟨.mod s l, by simp, by rw [trL_mod]; simp [sg]⟩)
     · exact fun g hg => mem_trS.2 (Or.inl ⟨φ, by simp, hg⟩)
     · exact mem_trS.2 (Or.inr ⟨.mod r (φ :: l), by simp, by rw [trL_mod]; simp⟩)
     · intro a h1 h2

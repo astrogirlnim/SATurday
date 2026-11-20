@@ -228,8 +228,8 @@ theorem step_sound {p : ℕ} {F : CNF} {prev : List Seq} {S : Seq} (hstep : FSte
   have hαk2 : α.card ≤ 2 * k := by omega
   -- the mod free hypothesis rules out the MOD axioms
   have hnm : ∀ φ ∈ S.1 ++ S.2, isMod φ = false := fun φ hφ => hmf φ hφ φ (self_mem_subs φ)
-  rcases hstep with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | rfl | ⟨r, -, rfl⟩ |
-    ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ |
+  rcases hstep with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | ⟨r0, -, rfl⟩ | ⟨r, -, rfl⟩ |
+    ⟨r, s, φ, l, -, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, s, φ, l, -, rfl⟩ | ⟨r, φ, l, rfl⟩ |
     ⟨T, hT, h1, h2⟩ | ⟨φ, h1, h2⟩ | ⟨φ, Γ, Δ, rfl, h1⟩ | ⟨φ, Γ, Δ, rfl, h1⟩ |
     ⟨l, Γ, Δ, φ, hφl, rfl, h1⟩ | ⟨l, Γ, Δ, rfl, h1⟩ | ⟨l, Γ, Δ, rfl, h1⟩ |
     ⟨l, Γ, Δ, φ, hφl, rfl, h1⟩
@@ -271,7 +271,7 @@ theorem step_sound {p : ℕ} {F : CNF} {prev : List Seq} {S : Seq} (hstep : FSte
     rcases mem_union.1 hβ with hβ | hβ
     · obtain ⟨ψ, hψ, -⟩ := hl.1 β hβ; simp at hψ
     · exact hαx _ hd β (by rw [(good_neg hGn).1]; exact hβ) (compat_symm hc)
-  · exact absurd (hnm (.mod 0 []) (by simp)) (by simp [isMod])
+  · exact absurd (hnm (.mod r0 []) (by simp)) (by simp [isMod])
   · exact absurd (hnm (.mod r []) (by simp)) (by simp [isMod])
   · exact absurd (hnm (.mod r (φ :: l)) (by simp)) (by simp [isMod])
   · exact absurd (hnm (.mod r (φ :: l)) (by simp)) (by simp [isMod])

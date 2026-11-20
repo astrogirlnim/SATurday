@@ -944,6 +944,12 @@ theorem cast_pred (r : ℕ) : ((r + p - 1 : ℕ) : ZMod p) = (r : ZMod p) - 1 :=
   have hp : 1 ≤ r + p := by have := (Fact.out : p.Prime).pos; omega
   rw [Nat.cast_sub hp, Nat.cast_add, ZMod.natCast_self]; simp
 
+/-- The residue shift of the repaired `MOD_p` axioms, in `ZMod p`. -/
+theorem cast_pred_of {r s : ℕ} (h : (s + 1) % p = r % p) : (s : ZMod p) = (r : ZMod p) - 1 := by
+  have := (ZMod.natCast_eq_natCast_iff' (s + 1) r p).2 h
+  rw [Nat.cast_add, Nat.cast_one] at this
+  rw [← this]; ring
+
 theorem wt_le_wS {S : Seq} {φ : Fm} (h : φ ∈ S.1 ++ S.2) : wt φ + 1 ≤ wS S := by
   unfold wS
   have : wt φ ≤ ((S.1 ++ S.2).map wt).sum :=
@@ -977,8 +983,9 @@ theorem step_sim {v₀ : ℕ} (hv : v₀ ∈ V) (hρ : 1 ≤ ρ) {F : CNF} {prev
     intro a f hf
     rw [Finset.mem_singleton] at hf; subst hf
     rw [map_sub, ev_cf]; simp [msum]
-  rcases hstep with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | rfl | ⟨r, hr, rfl⟩ | ⟨r, φ, l, rfl⟩ |
-      ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨T, hT, h1, h2⟩ | ⟨φ, h1, h2⟩ |
+  rcases hstep with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | ⟨r0, hr0, rfl⟩ | ⟨r, hr, rfl⟩ |
+      ⟨r, s, φ, l, hrs, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, s, φ, l, hrs, rfl⟩ | ⟨r, φ, l, rfl⟩ |
+      ⟨T, hT, h1, h2⟩ | ⟨φ, h1, h2⟩ |
       ⟨φ, Γ, Δ, rfl, h1⟩ | ⟨φ, Γ, Δ, rfl, h1⟩ | ⟨l, Γ, Δ, φ, hφ, rfl, h1⟩ | ⟨l, Γ, Δ, rfl, h1⟩ |
       ⟨l, Γ, Δ, rfl, h1⟩ | ⟨l, Γ, Δ, φ, hφ, rfl, h1⟩
   · -- clause axiom
@@ -1010,10 +1017,11 @@ theorem step_sim {v₀ : ℕ} (hv : v₀ ∈ V) (hρ : 1 ≤ ρ) {F : CNF} {prev
       (mem_trS.2 (Or.inl ⟨.or [], by simp, by
         show (∅ : Term p) ∈ conj false []
         exact mem_conj.2 (by simp)⟩))) (by omega) (by omega)
-  · -- ⊢ MOD_0()
+  · -- ⊢ MOD_r(), r ≡ 0
+    have hc0 : (r0 : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff r0 p).2 (Nat.dvd_of_mod_eq_zero hr0)
     exact fin 0 (reach_true hv hρ h htrue G
-      (mem_trS.2 (Or.inr ⟨.mod 0 [], by simp, by
-        simp only [tr, Finset.mem_singleton, Nat.cast_zero]⟩))) (by omega) (by omega)
+      (mem_trS.2 (Or.inr ⟨.mod r0 [], by simp, by
+        simp only [tr, Finset.mem_singleton, hc0]⟩))) (by omega) (by omega)
   · -- MOD_r() ⊢, r ≠ 0
     exact fin 0 (reach_true hv hρ h htrue G
       (mem_trS.2 (Or.inl ⟨.mod r [], by simp, by
@@ -1024,24 +1032,24 @@ theorem step_sim {v₀ : ℕ} (hv : v₀ ∈ V) (hρ : 1 ≤ ρ) {F : CNF} {prev
   · -- MOD_r(φ, l), φ ⊢ MOD_{r-1}(l)
     have hl1 : ∀ ψ ∈ φ :: l, LitIn V ψ := hS (.mod r (φ :: l)) (by simp)
     have hφ := hl1 φ (by simp)
-    have hw := wt_le_wS (S := ([.mod r (φ :: l), φ], [.mod (r + p - 1) l]))
+    have hw := wt_le_wS (S := ([.mod r (φ :: l), φ], [.mod s l]))
       (φ := .mod r (φ :: l)) (by simp)
     have ew : wt (.mod r (φ :: l)) = (φ :: l).length + 1 := rfl
     refine fin (φ :: l).length (reach_modax hv hρ hφ (φ :: l) hl1 (r : ZMod p) true
-      {msum l - cf ((r + p - 1 : ℕ) : ZMod p)} ?_ G ?_ ?_ ?_ h) (by omega) (by omega)
+      {msum l - cf (s : ZMod p)} ?_ G ?_ ?_ ?_ h) (by omega) (by omega)
     · intro a h1 h2 f hf
       rw [Finset.mem_singleton] at hf; subst hf
       rw [zf_iff a φ hφ] at h2
       have h2' : ev (boolPt (F := ZMod p) a) (vf φ) = 1 := by simpa using h2
       rw [msum_cons, map_sub, map_add, ev_cf, h2'] at h1
-      rw [map_sub, ev_cf, cast_pred]
+      rw [map_sub, ev_cf, cast_pred_of hrs]
       linear_combination h1
     · intro c' hc'
       exact mem_trS.2 (Or.inl ⟨.mod r (φ :: l), by simp, by
         simp only [tr, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
         exact ⟨c', hc', rfl⟩⟩)
     · exact mem_trS.2 (Or.inl ⟨φ, by simp, by rw [tr_lit φ hφ]; simp⟩)
-    · exact mem_trS.2 (Or.inr ⟨.mod (r + p - 1) l, by simp, by
+    · exact mem_trS.2 (Or.inr ⟨.mod s l, by simp, by
         simp only [tr, Finset.mem_singleton]⟩)
   · -- MOD_r(φ, l) ⊢ φ, MOD_r(l)
     have hl1 : ∀ ψ ∈ φ :: l, LitIn V ψ := hS (.mod r (φ :: l)) (by simp)
@@ -1068,20 +1076,20 @@ theorem step_sim {v₀ : ℕ} (hv : v₀ ∈ V) (hρ : 1 ≤ ρ) {F : CNF} {prev
     have hl1 : ∀ ψ ∈ φ :: l, LitIn V ψ := hS (.mod r (φ :: l)) (by simp)
     have hφ := hl1 φ (by simp)
     have hl : ∀ ψ ∈ l, LitIn V ψ := fun ψ hψ => hl1 ψ (List.mem_cons_of_mem _ hψ)
-    have hw := wt_le_wS (S := ([φ, .mod (r + p - 1) l], [.mod r (φ :: l)]))
+    have hw := wt_le_wS (S := ([φ, .mod s l], [.mod r (φ :: l)]))
       (φ := .mod r (φ :: l)) (by simp)
     have ew : wt (.mod r (φ :: l)) = l.length + 1 + 1 := rfl
-    refine fin l.length (reach_modax hv hρ hφ l hl ((r + p - 1 : ℕ) : ZMod p) true
+    refine fin l.length (reach_modax hv hρ hφ l hl (s : ZMod p) true
       {msum (φ :: l) - cf (r : ZMod p)} ?_ G ?_ ?_ ?_ h) (by omega) (by omega)
     · intro a h1 h2 f hf
       rw [Finset.mem_singleton] at hf; subst hf
       rw [zf_iff a φ hφ] at h2
       have h2' : ev (boolPt (F := ZMod p) a) (vf φ) = 1 := by simpa using h2
-      rw [map_sub, ev_cf, cast_pred] at h1
+      rw [map_sub, ev_cf, cast_pred_of hrs] at h1
       rw [msum_cons, map_sub, map_add, ev_cf, h2']
       linear_combination h1
     · intro c' hc'
-      exact mem_trS.2 (Or.inl ⟨.mod (r + p - 1) l, by simp, by
+      exact mem_trS.2 (Or.inl ⟨.mod s l, by simp, by
         simp only [tr, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
         exact ⟨c', hc', rfl⟩⟩)
     · exact mem_trS.2 (Or.inl ⟨φ, by simp, by rw [tr_lit φ hφ]; simp⟩)

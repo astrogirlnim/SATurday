@@ -105,19 +105,28 @@ def litFm (l : Literal) : Fm := if l.pos then .var l.var else .neg (.var l.var)
 /-- A clause as the disjunction of its literals. -/
 noncomputable def clauseFm (C : Clause) : Fm := .or (C.toList.map litFm)
 
-/-- One inference of the sequent calculus (dag like: premises are earlier lines). -/
+/-- One inference of the sequent calculus (dag like: premises are earlier lines).
+
+The `MOD_p` defining axioms are the sequent form of the standard ones for `AC0[p]` Frege
+(residues in `ℤ/p`; e.g. Krajíček's 1995 monograph, Buss-Impagliazzo-Krajíček-Pudlák-Razborov-Sgall):
+`MOD_{p,0}()`, `¬MOD_{p,r}()` for `r ≢ 0`, and `MOD_{p,r}(φ, l) ↔ (φ ∧ MOD_{p,r-1}(l)) ∨
+(¬φ ∧ MOD_{p,r}(l))`.  Residues are natural numbers read modulo `p`: an instance may use any
+representatives `r`, `s` with `s + 1 ≡ r (mod p)` for `r - 1`, and `⊢ MOD_{p,r}()` for any
+`r ≡ 0`.  (Repaired 2026-11-20: the pinned version, kept as `FStepLegacy`, used `r + p - 1`
+literally and never reduced residues, which made `MOD` gates nearly inert; see
+`FregeModArith.lean`.) -/
 def FStep (p : ℕ) (F : CNF) (prev : List Seq) (S : Seq) : Prop :=
   -- hypotheses and axioms
   (∃ C ∈ F, S = ([], [clauseFm C])) ∨
   (∃ φ, S = ([φ], [φ])) ∨
   S = ([], [.and []]) ∨
   S = ([.or []], []) ∨
-  -- MOD_p defining axioms
-  S = ([], [.mod 0 []]) ∨
+  -- MOD_p defining axioms (residues are read modulo `p`; repaired 2026-11-20, see `FStepLegacy`)
+  (∃ r, r % p = 0 ∧ S = ([], [.mod r []])) ∨
   (∃ r, r % p ≠ 0 ∧ S = ([.mod r []], [])) ∨
-  (∃ r φ l, S = ([.mod r (φ :: l), φ], [.mod (r + p - 1) l])) ∨
+  (∃ r s φ l, (s + 1) % p = r % p ∧ S = ([.mod r (φ :: l), φ], [.mod s l])) ∨
   (∃ r φ l, S = ([.mod r (φ :: l)], [φ, .mod r l])) ∨
-  (∃ r φ l, S = ([φ, .mod (r + p - 1) l], [.mod r (φ :: l)])) ∨
+  (∃ r s φ l, (s + 1) % p = r % p ∧ S = ([φ, .mod s l], [.mod r (φ :: l)])) ∨
   (∃ r φ l, S = ([.mod r l], [φ, .mod r (φ :: l)])) ∨
   -- structural rules
   (∃ T ∈ prev, T.1 ⊆ S.1 ∧ T.2 ⊆ S.2) ∨
@@ -175,11 +184,18 @@ theorem mod_succ_iff {p x r : ℕ} (hp : 0 < p) :
     rw [show r + p - 1 + 1 = r + p by omega] at h2
     exact h2.trans (Nat.modEq_iff_dvd' (by omega) |>.2 (by simp)).symm
 
-theorem fstep_sound {p : ℕ} (hp : 0 < p) {F : CNF} {a : Assignment} (ha : cnfSat a F)
+/-- The residue shift of the repaired `MOD_p` axioms: if `s + 1 ≡ r`, then `x + 1 ≡ r` iff
+`x ≡ s` (mod `p`), for every `p`. -/
+theorem mod_succ_shift {p x r s : ℕ} (hrs : (s + 1) % p = r % p) :
+    (x + 1) % p = r % p ↔ x % p = s % p := by
+  rw [← hrs]; exact ⟨Nat.ModEq.add_right_cancel' 1, Nat.ModEq.add_right 1⟩
+
+theorem fstep_sound {p : ℕ} (_hp : 0 < p) {F : CNF} {a : Assignment} (ha : cnfSat a F)
     {prev : List Seq} (hprev : ∀ T ∈ prev, SeqSat p a T) {S : Seq} (h : FStep p F prev S) :
     SeqSat p a S := by
-  rcases h with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | rfl | ⟨r, hr, rfl⟩ | ⟨r, φ, l, rfl⟩ |
-      ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨T, hT, h1, h2⟩ | ⟨φ, h1, h2⟩ |
+  rcases h with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | ⟨r, hr, rfl⟩ | ⟨r, hr, rfl⟩ |
+      ⟨r, s, φ, l, hrs, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, s, φ, l, hrs, rfl⟩ | ⟨r, φ, l, rfl⟩ |
+      ⟨T, hT, h1, h2⟩ | ⟨φ, h1, h2⟩ |
       ⟨φ, Γ, Δ, rfl, h1⟩ | ⟨φ, Γ, Δ, rfl, h1⟩ | ⟨l, Γ, Δ, φ, hφ, rfl, h1⟩ | ⟨l, Γ, Δ, rfl, h1⟩ |
       ⟨l, Γ, Δ, rfl, h1⟩ | ⟨l, Γ, Δ, φ, hφ, rfl, h1⟩
   · intro _; exact ⟨_, List.mem_singleton_self _, clauseFm_eval (ha C hC)⟩
@@ -188,7 +204,8 @@ theorem fstep_sound {p : ℕ} (hp : 0 < p) {F : CNF} {a : Assignment} (ha : cnfS
   · intro h
     have := h _ (List.mem_singleton_self _)
     rw [Fm.eval_or] at this; simp at this
-  · intro _; exact ⟨_, List.mem_singleton_self _, Fm.eval_mod.2 (by simp [Fm.cnt_nil])⟩
+  · intro _
+    exact ⟨_, List.mem_singleton_self _, Fm.eval_mod.2 (by rw [Fm.cnt_nil, Nat.zero_mod, hr])⟩
   · intro h
     have := h _ (List.mem_singleton_self _)
     rw [Fm.eval_mod, Fm.cnt_nil] at this
@@ -197,7 +214,7 @@ theorem fstep_sound {p : ℕ} (hp : 0 < p) {F : CNF} {a : Assignment} (ha : cnfS
     have h1 := Fm.eval_mod.1 (h (.mod r (φ :: l)) (by simp))
     have h2 := h φ (by simp)
     rw [Fm.cnt_cons, if_pos h2] at h1
-    exact ⟨_, List.mem_singleton_self _, Fm.eval_mod.2 ((mod_succ_iff hp).1 h1)⟩
+    exact ⟨_, List.mem_singleton_self _, Fm.eval_mod.2 ((mod_succ_shift hrs).1 h1)⟩
   · intro h
     have h1 := Fm.eval_mod.1 (h (.mod r (φ :: l)) (by simp))
     by_cases hφ : φ.eval p a = true
@@ -205,11 +222,11 @@ theorem fstep_sound {p : ℕ} (hp : 0 < p) {F : CNF} {a : Assignment} (ha : cnfS
     · rw [Fm.cnt_cons, if_neg hφ, add_zero] at h1
       exact ⟨.mod r l, by simp, Fm.eval_mod.2 h1⟩
   · intro h
-    have h1 := Fm.eval_mod.1 (h (.mod (r + p - 1) l) (by simp))
+    have h1 := Fm.eval_mod.1 (h (.mod s l) (by simp))
     have h2 := h φ (by simp)
     refine ⟨_, List.mem_singleton_self _, Fm.eval_mod.2 ?_⟩
     rw [Fm.cnt_cons, if_pos h2]
-    exact (mod_succ_iff hp).2 h1
+    exact (mod_succ_shift hrs).2 h1
   · intro h
     have h1 := Fm.eval_mod.1 (h (.mod r l) (by simp))
     by_cases hφ : φ.eval p a = true
@@ -607,5 +624,49 @@ theorem r4_target : ∀ p : ℕ, p.Prime → AC0pFregeLB p := by
   sorry
 
 end AC0pFregeFrontier
+
+/-! ## The pre-repair calculus (kept for the record)
+
+`FStepLegacy` is the step relation pinned before 2026-11-20.  Its `MOD_p` axioms never reduce
+the residue modulo `p` (`⊢ mod 0 []` only for the literal `0`, and the shift `r + p - 1` instead of
+`r - 1 mod p`), so every `G ⊆ pℕ` with `0 ∈ G` is a model (`FModArith.fstep_sound_G`), basic MOD
+facts are underivable (`FModArith.nd_*`), and MOD gates can be eliminated
+(`FModElim.ac0pFregeLBLegacy_iff`).  Only those defect results use it. -/
+
+/-- The pre-repair step relation (residues never reduced modulo `p`). -/
+def FStepLegacy (p : ℕ) (F : CNF) (prev : List Seq) (S : Seq) : Prop :=
+  (∃ C ∈ F, S = ([], [clauseFm C])) ∨
+  (∃ φ, S = ([φ], [φ])) ∨
+  S = ([], [.and []]) ∨
+  S = ([.or []], []) ∨
+  S = ([], [.mod 0 []]) ∨
+  (∃ r, r % p ≠ 0 ∧ S = ([.mod r []], [])) ∨
+  (∃ r φ l, S = ([.mod r (φ :: l), φ], [.mod (r + p - 1) l])) ∨
+  (∃ r φ l, S = ([.mod r (φ :: l)], [φ, .mod r l])) ∨
+  (∃ r φ l, S = ([φ, .mod (r + p - 1) l], [.mod r (φ :: l)])) ∨
+  (∃ r φ l, S = ([.mod r l], [φ, .mod r (φ :: l)])) ∨
+  (∃ T ∈ prev, T.1 ⊆ S.1 ∧ T.2 ⊆ S.2) ∨
+  (∃ φ, (S.1, φ :: S.2) ∈ prev ∧ (φ :: S.1, S.2) ∈ prev) ∨
+  (∃ φ Γ Δ, S = (.neg φ :: Γ, Δ) ∧ (Γ, φ :: Δ) ∈ prev) ∨
+  (∃ φ Γ Δ, S = (Γ, .neg φ :: Δ) ∧ (φ :: Γ, Δ) ∈ prev) ∨
+  (∃ l Γ Δ φ, φ ∈ l ∧ S = (.and l :: Γ, Δ) ∧ (φ :: Γ, Δ) ∈ prev) ∨
+  (∃ l Γ Δ, S = (Γ, .and l :: Δ) ∧ ∀ φ ∈ l, (Γ, φ :: Δ) ∈ prev) ∨
+  (∃ l Γ Δ, S = (.or l :: Γ, Δ) ∧ ∀ φ ∈ l, (φ :: Γ, Δ) ∈ prev) ∨
+  (∃ l Γ Δ φ, φ ∈ l ∧ S = (Γ, .or l :: Δ) ∧ (Γ, φ :: Δ) ∈ prev)
+
+/-- A dag like proof in the pre-repair calculus. -/
+def FProofLegacy (p : ℕ) (F : CNF) (L : List Seq) : Prop :=
+  ∀ k (hk : k < L.length), FStepLegacy p F (L.take k) (L.get ⟨k, hk⟩)
+
+/-- A depth `d` refutation in the pre-repair calculus. -/
+def FRefutesLegacy (p d : ℕ) (F : CNF) (L : List Seq) : Prop :=
+  FProofLegacy p F L ∧ FDepthLe d L ∧ ([], []) ∈ L
+
+/-- The R4 target as pinned before 2026-11-20 (over `FRefutesLegacy`); equivalent for `p ≥ 2` to a
+bounded depth Frege lower bound (`FModElim.ac0pFregeLBLegacy_iff`). -/
+def AC0pFregeLBLegacy (p : ℕ) : Prop :=
+  ∃ Fam : ℕ → CNF, (∃ c0 : ℕ, ∀ n, cnfSize (Fam n) ≤ (n + 1) ^ c0) ∧
+    (∀ n, ¬ Satisfiable (Fam n)) ∧
+    ∀ d c : ℕ, ∃ N, ∀ n ≥ N, ∀ L, FRefutesLegacy p d (Fam n) L → n ^ c < fSize L
 
 end SATurday.ProofComplexity

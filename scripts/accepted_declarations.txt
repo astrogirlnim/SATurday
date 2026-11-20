@@ -2866,4 +2866,19 @@ SATurday.ProofComplexity.FModElim.noMod_sig
 SATurday.ProofComplexity.FModElim.block
 SATurday.ProofComplexity.FModElim.elim_mod
 SATurday.ProofComplexity.FModElim.frefutes_elim_mod
-SATurday.ProofComplexity.FModElim.ac0pFregeLB_iff
+SATurday.ProofComplexity.FModElim.fproofLegacy_init
+SATurday.ProofComplexity.FModElim.fstepLegacy_of_noMod
+SATurday.ProofComplexity.FModElim.frefutesLegacy_of_noMod
+SATurday.ProofComplexity.FModElim.ac0pFregeLB_bd
+SATurday.ProofComplexity.FModElim.ac0pFregeLBLegacy_iff
+# R4 pin repair (2026-11-20): MOD_p axioms of FStep read residues modulo p; sanity checks
+SATurday.ProofComplexity.mod_succ_shift
+FBridge.cast_pred_of
+SATurday.ProofComplexity.FModRepair.d_mod_p_nil
+SATurday.ProofComplexity.FModRepair.der_mod_one
+SATurday.ProofComplexity.FModRepair.d_true_arg
+SATurday.ProofComplexity.FModRepair.der_insert
+SATurday.ProofComplexity.FModRepair.d_insert
+SATurday.ProofComplexity.FModRepair.d_mod_congr
+SATurday.ProofComplexity.FModRepair.g0_not_model
+SATurday.ProofComplexity.FModRepair.sig_fails
