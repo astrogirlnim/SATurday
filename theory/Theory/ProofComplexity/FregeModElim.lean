@@ -1,21 +1,28 @@
 import Theory.ProofComplexity.AC0pFrege
 
 /-!
-# MOD elimination for the pinned AC0[p] Frege calculus
+# MOD elimination for the pre-repair AC0[p] Frege calculus `FStepLegacy`
+
+Record of the defect that led to the 2026-11-20 repair of `FStep` (`AC0pFrege.lean`).  The source
+proofs here are `FProofLegacy` (the calculus as pinned before that date); the output proofs are
+MOD-free proofs of the repaired `FStep`, whose MOD-free rules are the same.  For the repaired
+calculus the argument fails: `⊢ MOD_{p,p}()` is an axiom of `FStep` and translates to the unsound
+`⊢ OR()` (`FModRepair.sig_fails`).
 
 The `G = {0}` model of `FregeModArith.lean` is syntactic: reading `MOD_{p,0}(l)` as
 `AND(¬l)` and `MOD_{p,r}(l)`, `r ≠ 0`, as `OR()` (`sig`) turns every instance of the six `MOD_p`
-defining axioms of `FStep` into a sequent with a short MOD-free proof (for `p ≥ 2`), and commutes
-with every other rule.  Hence (`elim_mod`, `frefutes_elim_mod`): every `FRefutes p d F L` gives an
-`FRefutes p d F L'` of the same depth `d` in which no `MOD` gate occurs, with
-`|L'| ≤ 3 fSize L + 6 |L|` lines and `fSize L' ≤ 18 (fSize L + 2 |L|)^2`.
+defining axioms of `FStepLegacy` into a sequent with a short MOD-free proof (for `p ≥ 2`), and
+commutes with every other rule.  Hence (`elim_mod`, `frefutes_elim_mod`): every
+`FRefutesLegacy p d F L` gives an `FRefutes p d F L'` of the same depth `d` in which no `MOD` gate
+occurs, with `|L'| ≤ 9 fSize L + |L|` lines and `fSize L' ≤ 81 (fSize L)^2`.
 
-So the pinned calculus `FRefutes p d` is polynomially simulated, at the same depth, by its MOD-free
-fragment (depth `d` Frege with unbounded fan in `AND`, `OR`), and the pinned target
-`AC0pFregeLB p` is implied by a super polynomial lower bound for bounded depth Frege at every fixed
-depth on one polynomial size family (such bounds are known in the literature for the pigeonhole
-principle and for Tseitin formulas on expanders; they are not formalized here).  The defect is in
-the axioms: they never reduce the residue `r` modulo `p` (see `FregeModArith.lean`).
+So the legacy calculus is polynomially simulated, at the same depth, by its MOD-free fragment
+(depth `d` Frege with unbounded fan in `AND`, `OR`), and the legacy target `AC0pFregeLBLegacy p`
+is equivalent to a super polynomial lower bound for bounded depth Frege at every fixed depth on
+one polynomial size family (`ac0pFregeLBLegacy_iff`; such bounds are known in the literature for
+the pigeonhole principle and for Tseitin formulas on expanders; they are not formalized here).
+The defect is in the legacy axioms: they never reduce the residue `r` modulo `p` (see
+`FregeModArith.lean`).
 -/
 
 namespace SATurday.ProofComplexity
@@ -583,7 +590,7 @@ theorem block_a6 {L : List Seq} (hL : FProof p F L) (φ : Fm) (l : List Fm) :
     simp [projLines_length, N]; omega
 
 /-- Every line of a proof, translated, gets a short MOD-free block. -/
-theorem block (hp : 2 ≤ p) {prev L : List Seq} {S : Seq} (h : FStep p F prev S)
+theorem block (hp : 2 ≤ p) {prev L : List Seq} {S : Seq} (h : FStepLegacy p F prev S)
     (hL : FProof p F L) (hprev : ∀ T ∈ prev, sigS T ∈ L) : ∃ B, BlockOK p F L S B := by
   rcases h with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | rfl | ⟨r, hr, rfl⟩ | ⟨r, φ, l, rfl⟩ |
       ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨T, hT, h1, h2⟩ | ⟨φ, h1, h2⟩ |
@@ -685,12 +692,22 @@ theorem fproof_init {L : List Seq} {S : Seq} (h : FProof p F (L ++ [S])) :
   · have := h L.length (by simp)
     simpa using this
 
+theorem fproofLegacy_init {L : List Seq} {S : Seq} (h : FProofLegacy p F (L ++ [S])) :
+    FProofLegacy p F L ∧ FStepLegacy p F L S := by
+  constructor
+  · intro k hk
+    have := h k (by simp; omega)
+    rw [List.take_append_of_le_length hk.le] at this
+    simpa [List.getElem_append_left hk] using this
+  · have := h L.length (by simp)
+    simpa using this
+
 /-! ## MOD elimination -/
 
-/-- MOD elimination: every `FProof` from `F` becomes a MOD-free `FProof` from `F` containing the
+/-- MOD elimination: every `FProofLegacy` from `F` becomes a MOD-free `FProof` from `F` containing the
 translation of each line, of no larger depth, with at most `9 fSize L + |L|` lines and
 `fSize L' ≤ 81 (fSize L)^2`. -/
-theorem elim_mod (hp : 2 ≤ p) (L : List Seq) (hL : FProof p F L) :
+theorem elim_mod (hp : 2 ≤ p) (L : List Seq) (hL : FProofLegacy p F L) :
     ∃ L' : List Seq, FProof p F L' ∧ (∀ S ∈ L, sigS S ∈ L') ∧
       (∀ T ∈ L', ∀ ψ ∈ T.1 ++ T.2, noMod ψ = true) ∧
       (∀ d, FDepthLe d L → FDepthLe d L') ∧
@@ -700,7 +717,7 @@ theorem elim_mod (hp : 2 ≤ p) (L : List Seq) (hL : FProof p F L) :
       refine ⟨[], fun k hk => by simp at hk, by simp, by simp, fun d _ S hS => by simp at hS,
         by simp, by simp [fSize_eq]⟩
   | append_singleton L S ih =>
-      obtain ⟨hL0, hS⟩ := fproof_init hL
+      obtain ⟨hL0, hS⟩ := fproofLegacy_init hL
       obtain ⟨L', h1, h2, h3, h4, h5, h6⟩ := ih hL0
       obtain ⟨B, hB⟩ := block hp hS h1 h2
       obtain ⟨s1, s2⟩ := blockOK_size hB
@@ -728,9 +745,9 @@ theorem elim_mod (hp : 2 ≤ p) (L : List Seq) (hL : FProof p F L) :
           nlinarith [Nat.zero_le (fSize L * seqSize S)]
         omega
 
-/-- MOD elimination for refutations: `FRefutes p d F L` gives a MOD-free `FRefutes p d F L'`
-with `fSize L' ≤ 81 (fSize L)^2` (`p ≥ 2`). -/
-theorem frefutes_elim_mod (hp : 2 ≤ p) {d : ℕ} {L : List Seq} (h : FRefutes p d F L) :
+/-- MOD elimination for legacy refutations: `FRefutesLegacy p d F L` gives a MOD-free
+`FRefutes p d F L'` with `fSize L' ≤ 81 (fSize L)^2` (`p ≥ 2`). -/
+theorem frefutes_elim_mod (hp : 2 ≤ p) {d : ℕ} {L : List Seq} (h : FRefutesLegacy p d F L) :
     ∃ L' : List Seq, FRefutes p d F L' ∧ (∀ T ∈ L', ∀ ψ ∈ T.1 ++ T.2, noMod ψ = true) ∧
       L'.length ≤ 9 * fSize L + L.length ∧ fSize L' ≤ 81 * fSize L ^ 2 := by
   obtain ⟨hL, hd, he⟩ := h
@@ -745,14 +762,54 @@ def BDFregeLB (p : ℕ) : Prop :=
     ∀ d c : ℕ, ∃ N, ∀ n ≥ N, ∀ L, FRefutes p d (Fam n) L →
       (∀ T ∈ L, ∀ ψ ∈ T.1 ++ T.2, noMod ψ = true) → n ^ c < fSize L
 
-/-- The pinned R4 target is equivalent to its MOD-free special case: for `p ≥ 2`,
-`AC0pFregeLB p ↔ BDFregeLB p`. -/
-theorem ac0pFregeLB_iff (hp : 2 ≤ p) : AC0pFregeLB p ↔ BDFregeLB p := by
+/-- A MOD-free step of the repaired calculus is a step of the legacy calculus (the two differ
+only in the `MOD_p` axioms). -/
+theorem fstepLegacy_of_noMod {prev : List Seq} {S : Seq} (h : FStep p F prev S)
+    (hS : ∀ ψ ∈ S.1 ++ S.2, noMod ψ = true) : FStepLegacy p F prev S := by
+  have nm : ∀ r l, Fm.mod r l ∉ S.1 ++ S.2 := fun r l hm => by
+    have := hS _ hm; rw [noMod] at this; cases this
+  rcases h with h | h | h | h | ⟨r, -, rfl⟩ | ⟨r, -, rfl⟩ | ⟨r, s, φ, l, -, rfl⟩ |
+      ⟨r, φ, l, rfl⟩ | ⟨r, s, φ, l, -, rfl⟩ | ⟨r, φ, l, rfl⟩ | h | h | h | h | h | h | h | h
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr (Or.inl h))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+  · exact absurd (by simp) (nm r [])
+  · exact absurd (by simp) (nm r [])
+  · exact absurd (by simp) (nm s l)
+  · exact absurd (by simp) (nm r l)
+  · exact absurd (by simp) (nm s l)
+  · exact absurd (by simp) (nm r l)
+  all_goals unfold FStepLegacy; iterate 10 right
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr (Or.inl h))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))
+
+/-- A MOD-free refutation of the repaired calculus is a legacy refutation. -/
+theorem frefutesLegacy_of_noMod {d : ℕ} {L : List Seq} (h : FRefutes p d F L)
+    (hm : ∀ T ∈ L, ∀ ψ ∈ T.1 ++ T.2, noMod ψ = true) : FRefutesLegacy p d F L :=
+  ⟨fun k hk => fstepLegacy_of_noMod (h.1 k hk) (hm _ (List.getElem_mem hk)), h.2.1, h.2.2⟩
+
+/-- The repaired target implies its MOD-free special case (the converse is the content of R4). -/
+theorem ac0pFregeLB_bd : AC0pFregeLB p → BDFregeLB p := by
+  rintro ⟨Fam, h1, h2, h3⟩
+  refine ⟨Fam, h1, h2, fun d c => ?_⟩
+  obtain ⟨N, hN⟩ := h3 d c
+  exact ⟨N, fun n hn L hL _ => hN n hn L hL⟩
+
+/-- The pre-repair R4 target is equivalent to its MOD-free special case: for `p ≥ 2`,
+`AC0pFregeLBLegacy p ↔ BDFregeLB p`. -/
+theorem ac0pFregeLBLegacy_iff (hp : 2 ≤ p) : AC0pFregeLBLegacy p ↔ BDFregeLB p := by
   constructor
   · rintro ⟨Fam, h1, h2, h3⟩
     refine ⟨Fam, h1, h2, fun d c => ?_⟩
     obtain ⟨N, hN⟩ := h3 d c
-    exact ⟨N, fun n hn L hL _ => hN n hn L hL⟩
+    exact ⟨N, fun n hn L hL hm => hN n hn L (frefutesLegacy_of_noMod hL hm)⟩
   · rintro ⟨Fam, h1, h2, h3⟩
     refine ⟨Fam, h1, h2, fun d c => ?_⟩
     obtain ⟨N, hN⟩ := h3 d (2 * c + 7)

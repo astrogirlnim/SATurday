@@ -17,6 +17,7 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   connectives, `Fm.depth`, `Fm.size`, `Fm.eval`.
 - [x] 0.3 Lean definition of the proof system: dag like sequent calculus with MOD_p defining
   axioms (`FStep`, `FProof`, `FRefutes p d F L`, `fSize`), soundness `frefutes_unsat`.
+  MOD_p axioms repaired 2026-11-20 to read residues modulo p (old version kept as `FStepLegacy`).
 - [x] 0.4 Locked R4 statement as the Frontier pin `AC0pFregeFrontier.r4_target`:
   for every prime `p`, `AC0pFregeLB p` (a polynomial size family of unsatisfiable CNFs whose
   depth `d` refutations need super polynomial size, for every `d`). Candidate families
@@ -182,5 +183,10 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   the workflow has never run on GitHub (cold cache time, Mathlib cache availability for the
   pinned toolchain, and ubuntu runner behaviour are unchecked). Tick only after the owner pushes
   and the run is green. The pin itself stays an open `sorry` by design.
+  Pin repaired 2026-11-20 (branch r4/pin-repair, owner-approved): the `MOD_p` axioms of `FStep`
+  now read residues modulo `p`. The pre-repair statement was equivalent to a bounded depth Frege
+  bound (`FModElim.ac0pFregeLBLegacy_iff`). See dossier Section 17 item 6 and
+  `docs/ladder/rungs/r4-pin-repair-report.md`. `r4_target` is unchanged in text, but its meaning
+  changed through `FStep`; local gate rerun after the repair (see report). Remote CI still unobserved.
 - [ ] 3.3 Independent expert review of statement fidelity.
 - [ ] 3.4 Human gate: R4 certified.

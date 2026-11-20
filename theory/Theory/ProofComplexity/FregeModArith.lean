@@ -1,23 +1,29 @@
 import Theory.ProofComplexity.AC0pFrege
 
 /-!
-# MOD-gate arithmetic in the pinned AC0[p] Frege calculus `FStep`
+# MOD-gate arithmetic in the pre-repair AC0[p] Frege calculus `FStepLegacy`
+
+Record of the defect that led to the 2026-11-20 repair of the pinned calculus `FStep`
+(`AC0pFrege.lean`).  `FStepLegacy` is `FStep` as pinned before that date; every theorem in this
+file is about it, not about the repaired `FStep` (for which the `nd_*` sequents below are
+derivable: `FModRepair.d_mod_p_nil`, `FModRepair.d_true_arg`, `FModRepair.d_insert`).
 
 Referee leftover (dossier Section 17): simulating Pang's `Res(lin F_p)` in `FRefutes p 2` needs
 MOD-gate arithmetic (additivity, residue change, deletion of `p` copies, scaling) derived from
-the cons-wise `MOD_p` defining axioms of `FStep`.  This file shows that, with the axioms as they
-are pinned, none of these is derivable, and why.
+the cons-wise `MOD_p` defining axioms.  This file shows that, with the axioms as they were pinned,
+none of these is derivable, and why.
 
-The residue `r` of `Fm.mod r l` is a natural number and the axioms never reduce it modulo `p`
-(axiom `([.mod r (φ :: l), φ], [.mod (r + p - 1) l])` and its converse shift it by `p - 1`;
+The residue `r` of `Fm.mod r l` is a natural number and the legacy axioms never reduce it modulo
+`p` (axiom `([.mod r (φ :: l), φ], [.mod (r + p - 1) l])` and its converse shift it by `p - 1`;
 `⊢ mod 0 []` and `mod r [] ⊢` for `r % p ≠ 0` are the only base axioms).  Following the axioms
 along `l`, `mod r l` is tied to `mod (r + (p - 1) * #true(l)) []`, and nothing fixes the truth of
 `mod n []` for a nonzero multiple `n` of `p`.  So for every set `G ⊆ pℕ` with `0 ∈ G` the
 evaluation `evalG` that reads `mod r l` as `r + (p - 1) * #true(l) ∈ G` is a model of every rule
-of `FStep` (`fstep_sound_G`, `fproof_sound_G`).  The standard semantics is `G = pℕ`.
+of `FStepLegacy` (`fstep_sound_G`, `fproof_sound_G`).  The standard semantics is `G = pℕ`.
 
 Consequences (all for `2 ≤ p`, any CNF `F` satisfied by an assignment with `x_i` true; each
-listed sequent is a tautology of the standard semantics, `valid_*`, yet is a line of no `FProof`):
+listed sequent is a tautology of the standard semantics, `valid_*`, yet is a line of no
+`FProofLegacy`):
 * `nd_mod_p_nil`: `⊢ mod p []` (residue change);
 * `nd_true_arg`: `⊢ mod r (x_i :: l)` for every `r`, `l`: no `MOD` gate with a true argument is ever
   derivable in the succedent from such an `F`;
@@ -27,7 +33,7 @@ listed sequent is a tautology of the standard semantics, `valid_*`, yet is a lin
 * `nd_scale`: scaling by 2, `mod 1 [x_i] ⊢ mod 2 [x_i, x_i]`.
 Permutation invariance is consistent with every `G` model (the quantity `r + (p - 1) * #true(l)`
 is symmetric in `l`); it is not derived here.  The `G = {0}` model is syntactic and gives MOD
-elimination for whole refutations (`FregeModElim.lean`).
+elimination for whole legacy refutations (`FregeModElim.lean`).
 -/
 
 namespace SATurday.ProofComplexity
@@ -116,9 +122,9 @@ theorem shift_eq (hp : 0 < p) (r c : ℕ) :
     r + (p - 1) * (c + 1) = r + p - 1 + (p - 1) * c := by
   rw [Nat.mul_succ]; omega
 
-/-- Every rule of `FStep` is sound in every `G` model. -/
+/-- Every rule of `FStepLegacy` is sound in every `G` model. -/
 theorem fstep_sound_G (hp : 0 < p) (hg : GoodG p g) {F : CNF} (ha : cnfSat a F)
-    {prev : List Seq} (hprev : ∀ T ∈ prev, SeqSatG p g a T) {S : Seq} (h : FStep p F prev S) :
+    {prev : List Seq} (hprev : ∀ T ∈ prev, SeqSatG p g a T) {S : Seq} (h : FStepLegacy p F prev S) :
     SeqSatG p g a S := by
   rcases h with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | rfl | ⟨r, hr, rfl⟩ | ⟨r, φ, l, rfl⟩ |
       ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨T, hT, h1, h2⟩ | ⟨φ, h1, h2⟩ |
@@ -216,9 +222,9 @@ theorem fstep_sound_G (hp : 0 < p) (hg : GoodG p g) {F : CNF} (ha : cnfSat a F)
     · exact ⟨.or l, by simp, evalG_or.2 ⟨ψ, hφ, hv⟩⟩
     · exact ⟨ψ, by simp [hψ], hv⟩
 
-/-- Every line of an `FProof` holds in every `G` model of an assignment satisfying `F`. -/
+/-- Every line of an `FProofLegacy` holds in every `G` model of an assignment satisfying `F`. -/
 theorem fproof_sound_G (hp : 0 < p) (hg : GoodG p g) {F : CNF} (ha : cnfSat a F)
-    {L : List Seq} (hL : FProof p F L) : ∀ S ∈ L, SeqSatG p g a S := by
+    {L : List Seq} (hL : FProofLegacy p F L) : ∀ S ∈ L, SeqSatG p g a S := by
   have key : ∀ k ≤ L.length, ∀ S ∈ L.take k, SeqSatG p g a S := by
     intro k
     induction k with
@@ -238,7 +244,7 @@ theorem fproof_sound_G (hp : 0 < p) (hg : GoodG p g) {F : CNF} (ha : cnfSat a F)
 
 /-- A sequent false in some `G` model of a satisfying assignment of `F` is a line of no proof. -/
 theorem not_mem_of_G (hp : 0 < p) (hg : GoodG p g) {F : CNF} (ha : cnfSat a F) {S : Seq}
-    (hS : ¬ SeqSatG p g a S) {L : List Seq} (hL : FProof p F L) : S ∉ L :=
+    (hS : ¬ SeqSatG p g a S) {L : List Seq} (hL : FProofLegacy p F L) : S ∉ L :=
   fun hm => hS (fproof_sound_G hp hg ha hL S hm)
 
 /-! ## The counterexamples -/
@@ -296,7 +302,7 @@ theorem valid_mod_p_nil : Valid p (([], [.mod p []]) : Seq) := by
 
 /-- Residue change is not derivable: `⊢ MOD_{p,p}()` is a line of no proof. -/
 theorem nd_mod_p_nil (hp : 2 ≤ p) {F : CNF} {a : Assignment} (ha : cnfSat a F) {L : List Seq}
-    (hL : FProof p F L) : (([], [.mod p []]) : Seq) ∉ L := by
+    (hL : FProofLegacy p F L) : (([], [.mod p []]) : Seq) ∉ L := by
   refine not_mem_of_G (g := g0) (by omega) good_g0 ha (not_satG_nil ?_) hL
   rw [evalG_mod, cntG_nil]; simp [g0]; omega
 
@@ -304,7 +310,7 @@ theorem nd_mod_p_nil (hp : 2 ≤ p) {F : CNF} {a : Assignment} (ha : cnfSat a F)
 `x_i` true, then `⊢ MOD_{p,r}(x_i, l)` is a line of no proof from `F`, for every `r` and `l`
 (although, for instance, `F ⊨ MOD_{p,1}(x_i)` whenever `F ⊨ x_i`). -/
 theorem nd_true_arg (hp : 2 ≤ p) {F : CNF} {a : Assignment} {i : ℕ} (ha : cnfSat a F)
-    (hi : a i = true) (r : ℕ) (l : List Fm) {L : List Seq} (hL : FProof p F L) :
+    (hi : a i = true) (r : ℕ) (l : List Fm) {L : List Seq} (hL : FProofLegacy p F L) :
     (([], [.mod r (.var i :: l)]) : Seq) ∉ L := by
   refine not_mem_of_G (g := g0) (by omega) good_g0 ha (not_satG_nil ?_) hL
   rw [evalG_mod, cntG_cons, evalG_var, if_pos hi, Nat.mul_succ]
@@ -320,7 +326,7 @@ theorem valid_add (i : ℕ) : Valid p (([.mod 0 (reps p i)], [.mod 0 (reps p i +
 /-- Additivity is not derivable: with `X` the list of `p` copies of `x_i` (true in a satisfying
 assignment of `F`), `MOD_{p,0}(X) ⊢ MOD_{p,0}(X ++ X)` is a line of no proof from `F`. -/
 theorem nd_add (hp : 2 ≤ p) {F : CNF} {a : Assignment} {i : ℕ} (ha : cnfSat a F)
-    (hi : a i = true) {L : List Seq} (hL : FProof p F L) :
+    (hi : a i = true) {L : List Seq} (hL : FProofLegacy p F L) :
     (([.mod 0 (reps p i)], [.mod 0 (reps p i ++ reps p i)]) : Seq) ∉ L := by
   have hm : ((p - 1) * p) % p = 0 := Nat.mul_mod_left _ _
   have hx : evalG p (g2 ((p - 1) * p)) a (.var i) = true := by
@@ -344,7 +350,7 @@ theorem valid_delete (i : ℕ) :
 
 /-- Deletion of `p` copies is not derivable. -/
 theorem nd_delete (hp : 2 ≤ p) {F : CNF} {a : Assignment} {i : ℕ} (ha : cnfSat a F)
-    (hi : a i = true) {L : List Seq} (hL : FProof p F L) :
+    (hi : a i = true) {L : List Seq} (hL : FProofLegacy p F L) :
     (([.mod 1 (reps p i ++ [.var i])], [.mod 1 [.var i]]) : Seq) ∉ L := by
   have hm : (p * p) % p = 0 := Nat.mul_mod_left _ _
   have hx : evalG p (g2 (p * p)) a (.var i) = true := by
@@ -367,7 +373,7 @@ theorem valid_insert (i : ℕ) : Valid p (([], [.mod 0 (reps p i)]) : Seq) := by
 
 /-- Insertion of `p` copies is not derivable. -/
 theorem nd_insert (hp : 2 ≤ p) {F : CNF} {a : Assignment} {i : ℕ} (ha : cnfSat a F)
-    (hi : a i = true) {L : List Seq} (hL : FProof p F L) :
+    (hi : a i = true) {L : List Seq} (hL : FProofLegacy p F L) :
     (([], [.mod 0 (reps p i)]) : Seq) ∉ L := by
   have hx : evalG p g0 a (.var i) = true := by
     rw [evalG_var]; exact hi
@@ -389,7 +395,7 @@ theorem valid_scale (hp : 2 ≤ p) (i : ℕ) :
 
 /-- Scaling is not derivable. -/
 theorem nd_scale (hp : 2 ≤ p) {F : CNF} {a : Assignment} {i : ℕ} (ha : cnfSat a F)
-    (hi : a i = true) {L : List Seq} (hL : FProof p F L) :
+    (hi : a i = true) {L : List Seq} (hL : FProofLegacy p F L) :
     (([.mod 1 [.var i]], [.mod 2 [.var i, .var i]]) : Seq) ∉ L := by
   have hm : p % p = 0 := Nat.mod_self _
   have hx : evalG p (g2 p) a (.var i) = true := by

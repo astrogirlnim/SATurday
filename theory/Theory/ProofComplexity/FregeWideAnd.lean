@@ -913,8 +913,9 @@ theorem sel_fstep {F : CNF} {prev : List Seq} {S S' : Seq} (hstep : FStep p F pr
     (hx : XDegS p d S) (hS' : S' ∈ selsS p d S) :
     (∃ φ, S = ([φ], [φ])) ∨ (∃ φ, (S.1, φ :: S.2) ∈ prev ∧ (φ :: S.1, S.2) ∈ prev) ∨
       FStep p F (prev.flatMap (selsS p d)) S' := by
-  rcases hstep with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | rfl | ⟨r, hr, rfl⟩ | ⟨r, φ, l, rfl⟩ |
-      ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨T, hT, h1, h2⟩ | ⟨φ, h1, h2⟩ |
+  rcases hstep with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | ⟨r0, hr0, rfl⟩ | ⟨r, hr, rfl⟩ |
+      ⟨r, s, φ, l, hrs, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, s, φ, l, hrs, rfl⟩ | ⟨r, φ, l, rfl⟩ |
+      ⟨T, hT, h1, h2⟩ | ⟨φ, h1, h2⟩ |
       ⟨φ, Γ, Δ, rfl, h1⟩ | ⟨φ, Γ, Δ, rfl, h1⟩ | ⟨l, Γ, Δ, φ, hφ, rfl, h1⟩ | ⟨l, Γ, Δ, rfl, h1⟩ |
       ⟨l, Γ, Δ, rfl, h1⟩ | ⟨l, Γ, Δ, φ, hφ, rfl, h1⟩
   · -- clause axiom
@@ -938,11 +939,11 @@ theorem sel_fstep {F : CNF} {prev : List Seq} {S S' : Seq} (hstep : FStep p F pr
     right; right; unfold FStep
     exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
   · -- ⊢ MOD_0()
-    have e := self_of (S := ([], [Fm.mod 0 []])) (by simp)
+    have e := self_of (S := ([], [Fm.mod r0 []])) (by simp)
       (by intro φ hφ; simp at hφ; subst hφ; exact sels_mod _ _ _) hS'
     subst e
     right; right; unfold FStep
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨r0, hr0, rfl⟩))))
   · -- MOD_r() ⊢
     have e := self_of (S := ([Fm.mod r []], []))
       (by intro φ hφ; simp at hφ; subst hφ; exact sels_mod _ _ _) (by simp) hS'
@@ -954,14 +955,14 @@ theorem sel_fstep {F : CNF} {prev : List Seq} {S S' : Seq} (hstep : FStep p F pr
       have := hx.1 (.mod r (φ :: l)) (by simp)
       rw [xtd_mod] at this
       exact (pd_le_mod (by simp)).trans this
-    have e := self_of (S := ([Fm.mod r (φ :: l), φ], [Fm.mod (r + p - 1) l]))
+    have e := self_of (S := ([Fm.mod r (φ :: l), φ], [Fm.mod s l]))
       (by intro χ hχ; simp at hχ; rcases hχ with rfl | rfl
           · exact sels_mod _ _ _
           · exact sels_self _ hpd _)
       (by intro χ hχ; simp at hχ; subst hχ; exact sels_mod _ _ _) hS'
     subst e
     right; right; unfold FStep
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨r, φ, l, rfl⟩))))))
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨r, s, φ, l, hrs, rfl⟩))))))
   · -- MOD_r(φ, l) ⊢ φ, MOD_r(l)
     have hpd : pd p φ ≤ d := by
       have := hx.1 (.mod r (φ :: l)) (by simp)
@@ -980,7 +981,7 @@ theorem sel_fstep {F : CNF} {prev : List Seq} {S S' : Seq} (hstep : FStep p F pr
       have := hx.2 (.mod r (φ :: l)) (by simp)
       rw [xtd_mod] at this
       exact (pd_le_mod (by simp)).trans this
-    have e := self_of (S := ([φ, Fm.mod (r + p - 1) l], [Fm.mod r (φ :: l)]))
+    have e := self_of (S := ([φ, Fm.mod s l], [Fm.mod r (φ :: l)]))
       (by intro χ hχ; simp at hχ; rcases hχ with rfl | rfl
           · exact sels_self _ hpd _
           · exact sels_mod _ _ _)
@@ -988,7 +989,7 @@ theorem sel_fstep {F : CNF} {prev : List Seq} {S S' : Seq} (hstep : FStep p F pr
     subst e
     right; right; unfold FStep
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inl ⟨r, φ, l, rfl⟩))))))))
+      (Or.inl ⟨r, s, φ, l, hrs, rfl⟩))))))))
   · -- MOD_r(l) ⊢ φ, MOD_r(φ, l)
     have hpd : pd p φ ≤ d := by
       have := hx.2 (.mod r (φ :: l)) (by simp)

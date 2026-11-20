@@ -353,8 +353,9 @@ theorem step_refA {F : CNF} {A : Set (PP p)} (hA : cnfAx F ⊆ A) {d w D₀ D' :
       (prev := []) (fun T hT => by simp at hT) hS'
   have hsubref : ∀ T ∈ prev, trS p T ⊆ trS p S → RefA A (trS p S) D' := fun T hT hsub =>
     refA_of_derive' le_rfl (fun g hg hgd => ax_memA (hsub hg) hgd) (hbig T hT)
-  rcases hstep with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | rfl | ⟨r, hr, rfl⟩ | ⟨r, φ, l, rfl⟩ |
-      ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨T, hT, h1, h2'⟩ | ⟨φ, h1, h2'⟩ |
+  rcases hstep with ⟨C, hC, rfl⟩ | ⟨φ, rfl⟩ | rfl | rfl | ⟨r0, hr0, rfl⟩ | ⟨r, hr, rfl⟩ |
+      ⟨r, s, φ, l, hrs, rfl⟩ | ⟨r, φ, l, rfl⟩ | ⟨r, s, φ, l, hrs, rfl⟩ | ⟨r, φ, l, rfl⟩ |
+      ⟨T, hT, h1, h2'⟩ | ⟨φ, h1, h2'⟩ |
       ⟨φ, Γ, Δ, rfl, h1⟩ | ⟨φ, Γ, Δ, rfl, h1⟩ | ⟨l, Γ, Δ, φ, hφ, rfl, h1⟩ | ⟨l, Γ, Δ, rfl, h1⟩ |
       ⟨l, Γ, Δ, rfl, h1⟩ | ⟨l, Γ, Δ, φ, hφ, rfl, h1⟩
   · -- clause axiom
@@ -387,9 +388,9 @@ theorem step_refA {F : CNF} {A : Set (PP p)} (hA : cnfAx F ⊆ A) {d w D₀ D' :
     have e : ψ = .or [] := by simpa using hψ
     subst e; rw [pd_or]; simp
   · -- ⊢ MOD_0()
-    refine valid_refA (hsat (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))) ?_ (by simp) h3 h2
+    refine valid_refA (hsat (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨r0, hr0, rfl⟩)))))) ?_ (by simp) h3 h2
     intro ψ hψ
-    have e : ψ = .mod 0 [] := by simpa using hψ
+    have e : ψ = .mod r0 [] := by simpa using hψ
     subst e; rw [pd_mod]; simp
   · -- MOD_r() ⊢
     refine valid_refA (hsat (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨r, hr, rfl⟩)))))))
@@ -399,11 +400,11 @@ theorem step_refA {F : CNF} {A : Set (PP p)} (hA : cnfAx F ⊆ A) {d w D₀ D' :
     subst e; rw [pd_mod]; simp
   · -- MOD axiom 1
     refine valid_refA (hsat (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inl ⟨r, φ, l, rfl⟩)))))))) ?_ (by simp) h3 h2
+      (Or.inl ⟨r, s, φ, l, hrs, rfl⟩)))))))) ?_ (by simp) h3 h2
     have hA : pd p (.mod r (φ :: l)) ≤ d := by
       have := hdS.1 (.mod r (φ :: l)) (by simp); rwa [td_mod] at this
-    have hB : pd p (.mod (r + p - 1) l) ≤ d := by
-      have := hdS.2 (.mod (r + p - 1) l) (by simp); rwa [td_mod] at this
+    have hB : pd p (.mod s l) ≤ d := by
+      have := hdS.2 (.mod s l) (by simp); rwa [td_mod] at this
     intro ψ hψ
     simp only [List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false]
       at hψ
@@ -427,11 +428,11 @@ theorem step_refA {F : CNF} {A : Set (PP p)} (hA : cnfAx F ⊆ A) {d w D₀ D' :
     · exact hB
   · -- MOD axiom 3
     refine valid_refA (hsat (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inl ⟨r, φ, l, rfl⟩)))))))))) ?_ (by simp) h3 h2
+      (Or.inl ⟨r, s, φ, l, hrs, rfl⟩)))))))))) ?_ (by simp) h3 h2
     have hA : pd p (.mod r (φ :: l)) ≤ d := by
       have := hdS.2 (.mod r (φ :: l)) (by simp); rwa [td_mod] at this
-    have hB : pd p (.mod (r + p - 1) l) ≤ d := by
-      have := hdS.1 (.mod (r + p - 1) l) (by simp); rwa [td_mod] at this
+    have hB : pd p (.mod s l) ≤ d := by
+      have := hdS.1 (.mod s l) (by simp); rwa [td_mod] at this
     intro ψ hψ
     simp only [List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false]
       at hψ
