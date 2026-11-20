@@ -17,10 +17,14 @@ a polynomial-size family of unsatisfiable CNFs `Fam n` such that, for every fixe
 all sufficiently large `n`, every depth-`d` AC0[p] Frege refutation of `Fam n` has size greater than `n^c`.
 In Lean this is `AC0pFregeFrontier.r4_target`, which is a `sorry` (Frontier namespace, quarantined).
 
-Fidelity defect found 2026-11-19 (Section 17, items 3 to 5, branch r4/frege-modarith): the `MOD_p` axioms of the pinned
-calculus `FStep` never reduce the residue mod `p`, so MOD gates are nearly inert; Lean proves `AC0pFregeLB p ↔ BDFregeLB p`
-for `p ≥ 2` (`FModElim.ac0pFregeLB_iff`), i.e. the pinned R4 target is equivalent to a bounded depth Frege lower bound,
-which is known in the literature. The pin needs repair before it states the open problem.
+Fidelity defect found 2026-11-19 and repaired 2026-11-20 (Section 17, items 3 to 6; branches r4/frege-modarith,
+r4/pin-repair). Before the repair the `MOD_p` axioms of `FStep` never reduced the residue mod `p`, so MOD gates were
+nearly inert, and Lean proves that the old target is equivalent to a bounded depth Frege lower bound, which is known in the
+literature (`FModElim.ac0pFregeLBLegacy_iff`, about the old calculus, now kept as `FStepLegacy`). The repaired `FStep`
+reads residues mod `p` (`⊢ MOD_{p,r}()` for every `r ≡ 0`; the cons axioms relate `MOD_{p,r}(φ, l)` to `MOD_{p,s}(l)` for
+every `s` with `s + 1 ≡ r`), the standard axioms of AC0[p] Frege. The facts that were underivable before are now derivable
+(`FModRepair`), and the collapse argument fails for the repaired system (`FModRepair.sig_fails`). The pinned
+`AC0pFregeFrontier.r4_target` now uses the repaired `FStep`. Whether it is the open problem still depends on Section 3.3 review.
 
 What is NOT proved: no super-polynomial lower bound for AC0[p]-Frege at any depth (not depth 2, not any
 constant depth) is proved or claimed. The results below are lower bounds for strictly weaker or different
@@ -1021,6 +1025,32 @@ reason is a defect of the pin itself, which the reviewer should see.
    one and the library above (additivity, deletion, scaling) becomes the real work; `fstep_sound` and `frefutes_of_unsat`
    would need to be rechecked, and `FBridge.frege_to_R`, `FDeg.frege_to_PIC` (which translate `FStep` lines) would need their
    MOD-axiom cases redone.
+
+Done in branch r4/pin-repair (2026-11-20, owner-approved change of accepted declarations):
+
+6. Repair of the pin. In `FStep` (AC0pFrege.lean) three of the six `MOD_p` axioms changed; the rule count and order did not:
+   * `⊢ mod r []` for every `r` with `r % p = 0` (was: `⊢ mod 0 []` only);
+   * `mod r (φ :: l), φ ⊢ mod s l` and `φ, mod s l ⊢ mod r (φ :: l)` for every `r, s` with `(s + 1) % p = r % p` (was: only
+     `s = r + p - 1`);
+   * unchanged: `mod r [] ⊢` for `r % p ≠ 0`, `mod r (φ :: l) ⊢ φ, mod r l`, `mod r l ⊢ φ, mod r (φ :: l)`.
+   With residues in `ℤ/p` these are exactly the standard defining axioms `MOD_{p,0}()`, `¬MOD_{p,i}()` (`i ≠ 0`),
+   `MOD_{p,i}(Γ, φ) ↔ (MOD_{p,i}(Γ) ∧ ¬φ) ∨ (MOD_{p,i-1}(Γ) ∧ φ)`. `FModRepair.d_mod_congr` derives `mod r l ⊢ mod r' l`
+   for `r ≡ r'`, so which natural number names a residue does not matter. The alternative fix, adding
+   `mod r l ⊢ mod (r % p) l` and its converse as two new rules, was not taken. It would have shifted every `Or.inr` position in
+   `FStep` across eight downstream files, and it adds a non-standard rule.
+   Sanity: `FModRepair.d_mod_p_nil` (`⊢ MOD_{p,p}()`), `d_true_arg` (`⊢ MOD_{p,1}(x_i)` from the unit clause `x_i`), and
+   `d_insert` (`⊢ MOD_{p,0}` of `p` copies of `x_i`) are derivable. These are the sequents of the legacy `nd_mod_p_nil`,
+   `nd_true_arg` and `nd_insert`. The `G = {0}` model is not a model of the repaired system (`g0_not_model`), and `sig` sends
+   the axiom `⊢ MOD_{p,p}()` to the false `⊢ OR()` (`sig_fails`). So MOD elimination does not transfer. Only
+   `FModElim.ac0pFregeLB_bd : AC0pFregeLB p → BDFregeLB p` holds. Lean proves neither the converse nor its negation: the converse is R4 itself.
+   Record kept: the old calculus is `FStepLegacy`/`FProofLegacy`/`FRefutesLegacy`/`AC0pFregeLBLegacy` (AC0pFrege.lean). Items 3 and 4 above
+   (`FModArith.*`, `FModElim.elim_mod`, `frefutes_elim_mod`) are now stated about it. `FModElim.ac0pFregeLB_iff` was renamed
+   `ac0pFregeLBLegacy_iff` (`AC0pFregeLBLegacy p ↔ BDFregeLB p`). Item 5's argument applies to the legacy calculus only.
+   Downstream proofs with MOD-axiom cases were redone: `fstep_sound`, whose hypothesis `0 < p` is now unused but kept;
+   `FBridge.step_sim`, `FDeg.step_sim`, `FWide.sel_fstep`, `FTree.step_refA`, `KEval`/`QKEval` step soundness;
+   `frefutes_of_unsat` is unchanged. No other statement changed: these theorems quantify over `FStep`, whose meaning
+   is now the standard one. Item 1 of the Pang direction (MOD-gate library for `FRefutes p 2`) is now
+   possible in principle and is the next work. It has not been done.
 
 Earlier text of this section (before r4/pang-constdepth), kept for the record; its item 1 scoping is superseded by item 1 above:
 
