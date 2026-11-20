@@ -205,6 +205,21 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   the passage from the pinned calculus to the paper's system is sketched. `BKZ.RwphpSim` is the
   correct statement, weaker than what the paper gives, and needs no change; it is still a hypothesis
   in Lean. The retraction route is not closed by link B. Link A (the degree pin) is unchanged and open.
+  Link A, smallest instances on paper (2026-11-20, docs only, report
+  `docs/ladder/rungs/r4-bkz-linka-report.md`; hand arguments, not machine checked): the pin holds for
+  `h = 1` (one query, `MOD_p` matrix or any query of small degree) with degree above `D0 - 2d`, `D0` the
+  linear Tseitin bound: restrict the new variables to constants, apply the deduction lemma
+  (`PICT.cd_deduct`), count with `t < 2^B`. No counterexample at `h = 1`. The same argument gives the
+  pin for every constant `h`, for `h <= (1 - delta) log2 n`, and at parameter level `e <= 1`; in general
+  whenever `2^h < t` or `2d(t + 2)h <= D0 - n^eps`. Open range: `t` about `n` or more, trees of `g` with
+  at least `2^B` leaf labels, queries in both `f` and `g`; the simulation of link B always lands there.
+  The obstruction there is a degree cost of `d` per yes answer when `t + 1` computations must be
+  answered consistently; it appears already for decision tree queries, and for `MOD_p` queries it is
+  the same wall as R4. Of the known methods: the operator method works at `h = 1` in a twisted form
+  (the deduction lemma in operator language); expansion/immunity does not apply to the query axioms;
+  designs give Nullstellensatz only. Stop rule not triggered at `h = 1`, but the proved cases show the
+  axioms to be useless there and give no leverage on R4. Lean plan in the report (not started). Next:
+  the smallest open instance with decision tree queries only, on paper, under the stop rule.
 - Stop rule: 3 failed attempts on one method kill that method branch.
 
 ## Phase 3: certify R4
