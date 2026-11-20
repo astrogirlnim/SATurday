@@ -1087,6 +1087,22 @@ Done in branch r4/pin-positive (2026-11-20; report `docs/ladder/rungs/r4-pin-pos
    (`FModElim.BDFregeLB` is only a definition), so that half is not a Lean theorem. Also: Tseitin mod `p` (`q = p`) cannot witness
    `AC0pFregeLB p`, as expected.
 
+Done in branch r4/exact-padding (2026-11-20; report `docs/ladder/rungs/r4-exact-padding-report.md`):
+
+9. Exact-size padding (referee follow-up 6). `PadExact.lean`: `padFam n : FinGraph n` has exactly `n` vertices. It is
+   `cubFam m` with `m = ⌊√(n/8)⌋` on the first `8m²` vertices, plus pendant leaves `{i, 8m² + i}` for the remaining
+   `n - 8m² < 8m²` vertices. `padFam_expander`: for `n ≥ 288` it has max degree at most `4`, is connected, and satisfies
+   `HasExpansionInv (padFam n) (2 * mggF2CubK)` (inverse expansion `328`). This uses the general lemma
+   `padGraph_expansion`: pendant padding up to doubling the size turns inverse expansion `k` into `2k`. No parity
+   condition is needed; the graph is not regular. Exact-size bounds for `n ≥ padFloor p q` (explicit):
+   `tseitin_bool_degree_Fp_exact` (PC degree `((n-2)/2624 - q(q+4))/(q-1)`), `reslin_tseitin_size_exact`,
+   `reslin_tseitin_dag_size_exact`, `tseitin_dag_exp_exact` (every `Pang.Refutation` has at least `2^(n/(4 cC))`
+   nodes), and `tseitin_dag_exp_exact_nonvacuous` (explicit charge, unsatisfiable, refutation exists). Pang's parameter
+   lemma was copied as `Pang.exp_of_degree4`, with `|V| ≤ 4nq` in place of `3nq` and the same `cC`. Caveats: the leaves
+   make the padding mild, since the hardness comes from the `8m²`-vertex core. The constants are worse. `C1` exact-size
+   versions and a 3-regular (even `n`) construction are not done. Section 12 item (3) (formula-size padding) is
+   unchanged.
+
 Earlier text of this section (before r4/pang-constdepth), kept for the record; its item 1 scoping is superseded by item 1 above:
 
 Not done, each several sessions:
