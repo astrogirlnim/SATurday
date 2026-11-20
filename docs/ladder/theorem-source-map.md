@@ -72,3 +72,11 @@ This is the declaration-to-source mapping promised in `docs/ladder/expert-review
 | `tseitinW_ge` | `ProofComplexity/ReviewFollowups.lean:177` | 2751 | none | explicit threshold lemma | new |
 | `exists_scale_index` | `ProofComplexity/ReviewPadding.lean` | see accepted list | none | arithmetic: every n has m with 8m^2 in (n/2, n] | new |
 | `tseitin_dag_exp_all_scales` | `ProofComplexity/ReviewPadding.lean` | see accepted list | Pang, arXiv 2610.00837 | Theorem 7.2(b) at every scale within a factor 2 (not exact-n padding) | new |
+| `padGraph_expansion` | `ProofComplexity/PadExact.lean` | see accepted list | none | pendant padding up to size 2N turns inverse expansion k into 2k | new |
+| `padFam_expander` | `ProofComplexity/PadExact.lean` | see accepted list | none | exact-n bounded-degree (<= 4) connected expanders, n >= 288 | new |
+| `tseitin_bool_degree_Fp_exact` | `ProofComplexity/PadExact.lean` | see accepted list | same as `tseitin_bool_degree_Fp` | PC degree at exactly n vertices | new |
+| `reslin_tseitin_size_exact` | `ProofComplexity/PadExact.lean` | see accepted list | same as `reslin_tseitin_size` | tree-like Res(lin F_p) at exactly n vertices | new |
+| `reslin_tseitin_dag_size_exact` | `ProofComplexity/PadExact.lean` | see accepted list | Khaniki, ECCC TR20-034 | dag-like Res(lin F_p) at exactly n vertices | new |
+| `tseitin_dag_exp_exact` | `ProofComplexity/PadExact.lean` | see accepted list | Pang, arXiv 2610.00837 | Theorem 7.2(b) at exactly n vertices, constant 4 cC | new |
+| `tseitin_dag_exp_exact_nonvacuous` | `ProofComplexity/PadExact.lean` | see accepted list | Pang, arXiv 2610.00837 | same, explicit charge, unsat, refutation exists | new |
+| `Pang.exp_of_degree4` | `ProofComplexity/PadExact.lean` | see accepted list | none | exp_of_degree with |V| <= 4nq | new |

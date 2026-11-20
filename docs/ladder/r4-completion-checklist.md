@@ -282,4 +282,9 @@ propext, Classical.choice, Quot.sound; new declarations listed in
   (closes link D in Lean; both hypotheses unproved). No lower bound is proved. See
   `docs/ladder/rungs/r4-sep-sizes-report.md`, dossier Section 17 item 9.
 - [ ] 3.3 Independent expert review of statement fidelity.
+  Note (r4/exact-padding, 2026-11-20): referee follow-up 6 (padding) is done at exact size. `padFam n` has exactly `n`
+  vertices (n >= 288), max degree <= 4, is connected, and has inverse expansion 328. On it, PC degree, tree-like and
+  dag-like Res(lin F_p), and Pang's 2^(n/(4 cC)) bound hold for every n >= padFloor p q (`PadExact.lean`). The padding
+  is by pendant leaves (mild). C1 exact-size and 3-regular versions are not done. See
+  `docs/ladder/rungs/r4-exact-padding-report.md`, dossier Section 17 item 10.
 - [ ] 3.4 Human gate: R4 certified.
