@@ -3067,3 +3067,31 @@ FModPang.stepC
 FModPang.sim_step
 FModPang.pangBd
 FModPang.pang_to_frefutes
+
+# R4 bkz-hyp (2026-11-20): weak surjective pigeonhole hypothesis cedents {f(u) != c}_{u<t} of Buss,
+# Kolodziejczyk, Zdanowski (Theorem 45 / Section 6) for functions given by query trees; meaning,
+# non vacuity (conservative over the bit variables when t < 2^B), fragment and term bound, and the
+# conditional tree-like size bound. The degree statement SwphpTseitinDegLB is a definition; its pin
+# BKZFrontier.swphp_tseitin_degree_target is a Frontier sorry and is not listed. Known mathematics.
+BKZ.tr_complete
+BKZ.term_one_imp
+BKZ.eval_hypPoly_iff_seqSat
+BKZ.not_pcd_of_sat
+BKZ.eval_congr
+BKZ.paths_props
+BKZ.paths_followed
+BKZ.paths_unique
+BKZ.qt_eval_congr
+BKZ.treeHyp_sat
+BKZ.famHyp_conservative
+BKZ.cnfSat_congr
+BKZ.famHyp_sat_iff
+BKZ.famHyp_not_pcd_of_sat
+BKZ.treeHyp_degS
+BKZ.card_trS_le
+BKZ.treeHyp_card
+BKZ.famHyp_degS
+BKZ.famHyp_card
+BKZ.isDT_props
+BKZ.tree_size_of_degLB
+BKZ.tseitin_tree_size_of_degLB

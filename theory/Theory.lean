@@ -132,6 +132,8 @@ import Theory.ProofComplexity.FregeModElim
 import Theory.ProofComplexity.FregeModRepair
 import Theory.ProofComplexity.FregeModLib
 import Theory.ProofComplexity.FregeModPang
+import Theory.ProofComplexity.BKZHyp
+import Theory.ProofComplexity.BKZHypFrontier
 import Theory.ProofComplexity.ReviewFollowups
 import Theory.ProofComplexity.ReviewNonvacuity
 import Theory.ProofComplexity.ReviewPadding
