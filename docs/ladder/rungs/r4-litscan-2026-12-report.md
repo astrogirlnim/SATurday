@@ -89,7 +89,7 @@ Not peer reviewed. Searches for discussion, errata or blog coverage returned not
 ### 1.2 What I checked, and what I did not
 
 Checked (FETCHED/READ, static only):
-- Repo snapshot: 54 Lean files, 8,552 lines, toolchain Lean 4.36.0-rc2, Mathlib rev 6955275.
+- Repo snapshot: 48 Lean files, 8,552 lines, toolchain Lean 4.36.0-rc2, Mathlib rev 6955275.
   A text search for sorry, axiom, native_decide, implemented_by, unsafe, opaque, and custom
   syntax/macro/elab declarations found none. I did not run `lake build`, so I have not confirmed
   that it compiles or that the axiom audit passes.
