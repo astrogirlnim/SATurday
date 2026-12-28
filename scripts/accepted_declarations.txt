@@ -3253,3 +3253,11 @@ SATurday.ProofComplexity.c1_main_exact
 C1.exp_of_degree_R4
 C1.cN0R4_eq
 C1.cN0_le_cN0R4
+# R4 Conneryd arXiv 2610.40397: Theorem 3.1 and the depth-2 bound (2026-12-28)
+SATurday.ProofComplexity.Conneryd.conneryd_criterion
+SATurday.ProofComplexity.ConnerydSim.depth2_size_degree
+SATurday.ProofComplexity.ConnerydSim.depth2_contra
+SATurday.ProofComplexity.ConnerydSim.depth2_core
+SATurday.ProofComplexity.ConnerydSim.big_eventually
+SATurday.ProofComplexity.ConnerydSim.conneryd_depth2
+SATurday.ProofComplexity.ConnerydSim.conneryd_depth2_crit

@@ -80,3 +80,32 @@ M5. Prop 3.3 (existence of such CNFs): counting proof if time allows, otherwise 
 
 Reuse: `Pang.*` (C_D, absorption, cube lemma, prefix identity, iterate_rank, common kernel),
 `FDeg` translation ideas, `PCL` reduction operators, `PIC.Ind`.
+
+## 5. Status (2026-12-28, second session)
+
+The Dec 24 session wrote the modules but never compiled them. This session compiled them, fixed
+them, and closed the missing piece of M1. All of the following are kernel checked, on
+{propext, Classical.choice, Quot.sound}, and listed in `scripts/accepted_declarations.txt`.
+
+- M1 done. `Conneryd.conneryd_criterion : Crit F D s → ¬ PCD (cnfAx F) D 1` over any field
+  (Theorem 3.1). The final operator step (axioms killed, `R(x_i t) = R(x_i R(t))` via absorption,
+  `R(1) ≠ 0` via (i)) was missing on Dec 24 and was written here (`conn_axiom`, `conn_step`,
+  `conn_one`).
+- M2 done. `ConnerydSim.depth2_size_degree` (integer form of the size-degree relation for
+  `FRefutes p 1`). Two small fixes only.
+- M3 done. `ConnerydParams` and `depth2_contra`. A real bug fixed: `Nn_pred_ratio` was false
+  for `K > n + 1`. It now has the hypothesis `K ≤ n`; the one caller has `2K ≤ n`.
+- M4 done. `depth2_core`, `big_eventually`, `conneryd_depth2` (degree hypothesis),
+  `conneryd_depth2_crit` (Crit hypothesis). Statement: for each prime `p` there is `n0` such that
+  for `n ≥ n0`, `192² ≤ k ≤ 2 ln n`, a width-`≤ k` CNF on `n` variables satisfying
+  `Crit Φ (n/2 - 4m) m`, `m = n / ⌊√k⌋`, has every `FRefutes p 1` refutation over those variables
+  of size `fSize L + |L| ≥ exp(√k ln n / (4000 (p-1)))`.
+- M5 left as the Frontier pin `ConnerydFrontier.random_kcnf_crit` (Prop 3.3, existence form,
+  with the integer rounding above). `ConnerydFrontier.conneryd_random_depth2` is the
+  unconditional-looking corollary and depends on that pin (`sorryAx`); it is quarantined.
+
+Gaps against the paper, unchanged from Section 3: our depth 2 is `FRefutes p 1` (no MOD over AND);
+proofs must use only the `n` formula variables (`FDeg.VarS`); the constant is explicit and poor
+(1/4000(p-1)), and `k ≥ 192²` with `k ≤ 2 ln n` makes `n0` astronomically large. The rounding claim
+in the Frontier docstring (that Prop 3.3 survives `s = n/⌊√k⌋`) is the Dec 24 worker's HAND check,
+not re-verified this session.
