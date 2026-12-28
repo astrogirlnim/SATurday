@@ -30,10 +30,9 @@ theorem exp_neg_two_le {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1 / 2) : Real.exp (-
   have hy : 0 < 1 - x := by linarith
   have hl := Real.one_sub_inv_le_log_of_pos hy
   have h2 : -2 * x ≤ 1 - (1 - x)⁻¹ := by
-    rw [le_sub_iff_add_le, ← le_sub_iff_add_le']
-    rw [inv_le_comm₀ hy (by linarith)]
-    rw [le_div_iff₀ (by linarith)]
-    nlinarith
+    have : (1 - x)⁻¹ ≤ 1 + 2 * x := by
+      rw [inv_eq_one_div, div_le_iff₀ hy]; nlinarith
+    linarith
   calc Real.exp (-2 * x) ≤ Real.exp (Real.log (1 - x)) := Real.exp_le_exp.2 (h2.trans hl)
     _ = 1 - x := Real.exp_log hy
 
@@ -55,8 +54,9 @@ structure Big (p n : ℕ) (s L0 : ℝ) : Prop where
       (lamv p s L0 * s * Real.exp (6 / 25 * L0) * Real.exp (6 * ((p : ℝ) - 1) + 1) / 3 + 1) +
       4 * dbar p s L0 + s ^ 2 + 2 ≤ 2 * n / s
 
+set_option maxHeartbeats 2000000 in
 theorem depth2_core {p : ℕ} [Fact p.Prime] {Φ : CNF} {V : Finset ℕ} {L : List Seq} {n k : ℕ}
-    (hn : V.card = n) (hk : 36864 ≤ k) (hL : FRefutes p 1 Φ L) (hV : ∀ S ∈ L, VarS V S)
+    (hn : V.card = n) (hk : 36864 ≤ k) (hL : FRefutes p 1 Φ L) (hV : ∀ S ∈ L, FDeg.VarS V S)
     (hw : ∀ C ∈ Φ, C.card ≤ k)
     (hdeg : (1 : PP p) ∉ CD (cnfAx Φ) (n / 2 - 4 * (n / Nat.sqrt k)))
     (hB : Big p n (Real.sqrt k) (Real.log n)) :
@@ -79,6 +79,7 @@ theorem depth2_core {p : ℕ} [Fact p.Prime] {Φ : CNF} {V : Finset ℕ} {L : Li
   have hB1 := hB.h1
   have hB2 := hB.h2
   have hB3 := hB.h3
+  try rw [← hP] at hB3
   have hnR : (4 : ℝ) * s + 4 ≤ n := hB0
   have hnpos : (0 : ℝ) < n := by linarith
   have hn1 : (1 : ℝ) ≤ n := by linarith
@@ -194,7 +195,7 @@ theorem depth2_core {p : ℕ} [Fact p.Prime] {Φ : CNF} {V : Finset ℕ} {L : Li
   have hβ2lo : βlo ≤ β2 := by
     rw [hβlo, hβ2]
     refine mul_le_mul hF1 ((Real.exp_le_exp.2 (by linarith)).trans hqd) (Real.exp_pos _).le
-      (by positivity)
+      ((div_nonneg (by norm_num) hs0.le).trans hF1)
   have hβ2pos : 0 < β2 := lt_of_lt_of_le hβlo0 hβ2lo
   set t2 := ⌈2 * lam / β2⌉₊ with ht2
   have ht2lo : 2 * lam / β2 ≤ t2 := Nat.le_ceil _
@@ -214,11 +215,16 @@ theorem depth2_core {p : ℕ} [Fact p.Prime] {Φ : CNF} {V : Finset ℕ} {L : Li
       rw [hlam, lamv, Real.exp_add]
     have : (2 : ℝ) ≤ Real.exp 1 := by
       have := Real.add_one_le_exp (1 : ℝ); linarith
-    rw [e]; nlinarith [Real.exp_pos (cP' p * s * L0)]
+    have hA := Real.exp_pos (cP' p * s * L0)
+    have h2e := mul_le_mul_of_nonneg_left this hA.le
+    rw [e]; linarith
   have hKV : K ≤ V.card := by rw [hn]; omega
   have hdK' : t1 * (p - 1) ≤ K := hdK
+  have hK2 : 2 ≤ K := by
+    have : (2 : ℝ) ≤ K := by linarith
+    exact_mod_cast this
   refine depth2_contra (V := V) (D := D) (K := K) (t1 := t1) (t2 := t2) (w := k) hL hV hw
-    (by omega) (by rw [← hn] at hdeg; rw [hn]; exact hdeg) (by exact_mod_cast (show (1 : ℝ) ≤ t1 by linarith))
+    (by omega) hdeg (by exact_mod_cast (show (1 : ℝ) ≤ t1 by linarith))
     (Nat.one_le_iff_ne_zero.2 (by
       intro h0; rw [h0] at ht2lo; have : 0 < 2 * lam / β2 := by positivity
       simp at ht2lo; linarith))
@@ -233,17 +239,17 @@ theorem depth2_core {p : ℕ} [Fact p.Prime] {Φ : CNF} {V : Finset ℕ} {L : Li
         mul_le_mul ht2b (mul_le_mul_of_nonneg_left hddb (by linarith)) (by positivity)
           (by positivity)
       have e2 : (2 : ℝ) * n / s ≤ 2 * m + 2 := by
-        rw [div_le_iff₀ hs0]; nlinarith
+        rw [div_le_iff₀ hs0]; linarith
       rw [← hs2]
-      nlinarith
-    have : K + 2 * (t2 * ((p - 1) * (t1 * (p - 1)))) + 4 * (t1 * (p - 1)) + k ≤ D := by
-      have hc : ((K + 2 * (t2 * ((p - 1) * (t1 * (p - 1)))) + 4 * (t1 * (p - 1)) + k : ℕ) : ℝ) =
-          (K : ℝ) + 2 * (t2 * (P * d)) + 4 * d + k := by
-        push_cast; rw [hPcast, hdR]
-      have : ((K + 2 * (t2 * ((p - 1) * (t1 * (p - 1)))) + 4 * (t1 * (p - 1)) + k : ℕ) : ℝ) ≤ D := by
+      linarith
+    have hc : ((K + 2 * (t2 * ((p - 1) * d)) + 4 * d + k : ℕ) : ℝ) =
+        (K : ℝ) + 2 * (t2 * (P * d)) + 4 * d + k := by
+      simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, hPcast]
+    have hnat : K + 2 * (t2 * ((p - 1) * d)) + 4 * d + k ≤ D := by
+      have : ((K + 2 * (t2 * ((p - 1) * d)) + 4 * d + k : ℕ) : ℝ) ≤ (D : ℝ) := by
         rw [hc]; exact hreal
       exact_mod_cast this
-    exact this
+    exact hnat
   · -- β₁
     rw [hn]
     have h1 := Nn_pred_ratio n K (by
@@ -254,7 +260,15 @@ theorem depth2_core {p : ℕ} [Fact p.Prime] {Φ : CNF} {V : Finset ℕ} {L : Li
     have h1R : (Nn n K : ℝ) * K ≤ Nn n (K - 1) * (n + 1) := by exact_mod_cast h1
     have : (n : ℝ) + 1 ≤ 5 * K := by linarith
     have hN1 : (0 : ℝ) ≤ Nn n (K - 1) := Nat.cast_nonneg _
-    nlinarith
+    have h3 : (Nn n (K - 1) : ℝ) * (n + 1) ≤ Nn n (K - 1) * (5 * K) :=
+      mul_le_mul_of_nonneg_left this hN1
+    have hKpos : (0 : ℝ) < K := by linarith
+    have h4 : (Nn n K : ℝ) ≤ 5 * Nn n (K - 1) := by
+      by_contra hc
+      push_neg at hc
+      have := mul_lt_mul_of_pos_right hc hKpos
+      linarith
+    linarith
   · -- β₂
     rw [hn]
     have hNK : (0 : ℝ) < Nn n K := by exact_mod_cast Nn_pos' n K
@@ -269,7 +283,7 @@ theorem depth2_core {p : ℕ} [Fact p.Prime] {Φ : CNF} {V : Finset ℕ} {L : Li
 /-- `B x^j ≤ exp (a x)` once `x ≥ B (j+1)! / a^{j+1}`. -/
 theorem poly_le_exp {a B x : ℝ} {j : ℕ} (ha : 0 < a) (hB : 0 ≤ B) (hx1 : 0 < x)
     (hx : B * (j + 1).factorial / a ^ (j + 1) ≤ x) : B * x ^ j ≤ Real.exp (a * x) := by
-  have h := Real.pow_div_factorial_le_exp (by positivity : 0 ≤ a * x) (j + 1)
+  have h := Real.pow_div_factorial_le_exp (a * x) (by positivity) (j + 1)
   have hf : (0 : ℝ) < (j + 1).factorial := by exact_mod_cast Nat.factorial_pos _
   have haj : (0 : ℝ) < a ^ (j + 1) := pow_pos ha _
   have hxj : (0 : ℝ) ≤ x ^ j := by positivity
@@ -284,6 +298,7 @@ theorem poly_le_exp {a B x : ℝ} {j : ℕ} (ha : 0 < a) (hB : 0 ≤ B) (hx1 : 0
     _ = (a * x) ^ (j + 1) / (j + 1).factorial := e2
     _ ≤ Real.exp (a * x) := h
 
+set_option maxHeartbeats 1000000 in
 /-- For every prime `p` the conditions `Big` hold for all large `n` and `192² ≤ k ≤ 2 ln n`. -/
 theorem big_eventually (p : ℕ) [Fact p.Prime] : ∃ n0 : ℕ, ∀ n k : ℕ, n0 ≤ n → 36864 ≤ k →
     (k : ℝ) ≤ 2 * Real.log n → Big p n (Real.sqrt k) (Real.log n) := by
@@ -311,8 +326,9 @@ theorem big_eventually (p : ℕ) [Fact p.Prime] : ∃ n0 : ℕ, ∀ n k : ℕ, n
   have hL0s : Ls ≤ L0 := by
     rw [hL0, ← Real.log_exp Ls]; exact Real.log_le_log (Real.exp_pos _) hnR.le
   have hexpL : Real.exp L0 = n := Real.exp_log hnpos
-  have hL2 : 2 ≤ L0 := by have : 0 ≤ max (max (12 * P) (max T1 T2)) (max T3 T4) :=
-    le_trans (by positivity) (le_max_left _ _ |>.trans (le_max_left _ _)); linarith
+  have hmax0 : 0 ≤ max (max (12 * P) (max T1 T2)) (max T3 T4) :=
+    le_trans (by linarith : (0 : ℝ) ≤ 12 * P) ((le_max_left _ _).trans (le_max_left _ _))
+  have hL2 : 2 ≤ L0 := by linarith
   have hL12 : 12 * P ≤ L0 := by
     have := le_max_left (12 * P) (max T1 T2)
     have := le_max_left (max (12 * P) (max T1 T2)) (max T3 T4); linarith
@@ -348,17 +364,22 @@ theorem big_eventually (p : ℕ) [Fact p.Prime] : ∃ n0 : ℕ, ∀ n k : ℕ, n
       nlinarith
     nlinarith
   have hlam0 : 0 ≤ lamv p s L0 := by unfold lamv cP'; rw [← hP]; positivity
-  have e1 := poly_le_exp (a := 1) (B := 8) (j := 1) one_pos (by norm_num) hL0p (by simpa using hT1)
-  have e2 := poly_le_exp (a := 1) (B := 24) (j := 2) one_pos (by norm_num) hL0p (by simpa using hT2)
-  have e3 := poly_le_exp (a := 1) (B := 12) (j := 4) one_pos (by norm_num) hL0p (by simpa using hT3)
+  have e1 := poly_le_exp (a := 1) (B := 8) (j := 1) one_pos (by norm_num) hL0p hT1
+  have e2 := poly_le_exp (a := 1) (B := 24) (j := 2) one_pos (by norm_num) hL0p hT2
+  have e3 := poly_le_exp (a := 1) (B := 12) (j := 4) one_pos (by norm_num) hL0p hT3
   have e4 := poly_le_exp (a := 19 / 25) (B := C) (j := 6) (by norm_num) (by positivity) hL0p hT4
   rw [one_mul, hexpL] at e1 e2 e3
+  rw [pow_one] at e1
+  have hL4 : (4 : ℝ) ≤ L0 ^ 2 := by nlinarith
+  have hL24 : L0 ^ 2 ≤ L0 ^ 4 := by nlinarith
   refine ⟨?_, ?_, ?_, ?_⟩
-  · nlinarith
-  · nlinarith
+  · linarith
+  · have : (16 : ℝ) * L0 ^ 2 + 8 ≤ n := by linarith
+    linarith
   · have : 2 * dbar p s L0 * (4 * dbar p s L0 + 2) ≤ 2 * L0 ^ 2 * (4 * L0 ^ 2 + 2) := by
       apply mul_le_mul (by linarith) (by linarith) (by positivity) (by positivity)
-    nlinarith
+    have h4 : 2 * L0 ^ 2 * (4 * L0 ^ 2 + 2) = 8 * L0 ^ 4 + 4 * L0 ^ 2 := by ring
+    linarith
   · -- the main condition
     have hx : Real.exp (6 / 25 * L0) * Real.exp (19 / 25 * L0) = n := by
       rw [← Real.exp_add, ← hexpL]; ring_nf
@@ -369,7 +390,10 @@ theorem big_eventually (p : ℕ) [Fact p.Prime] : ∃ n0 : ℕ, ∀ n k : ℕ, n
       have a1 : lamv p s L0 * s * X * E / 3 ≤ L0 ^ 3 * X * E := by
         have : lamv p s L0 * s ≤ L0 ^ 2 * L0 := mul_le_mul hlam hsL hs0 (by positivity)
         have hXE : 0 ≤ X * E := by positivity
-        nlinarith
+        have h5 : lamv p s L0 * s * (X * E) ≤ L0 ^ 2 * L0 * (X * E) :=
+          mul_le_mul_of_nonneg_right this hXE
+        have h6 : 0 ≤ lamv p s L0 * s * (X * E) := mul_nonneg (mul_nonneg hlam0 hs0) hXE
+        linarith
       have a2 : 2 * P * dbar p s L0 * (lamv p s L0 * s * X * E / 3 + 1) ≤
           2 * P * L0 ^ 2 * (L0 ^ 3 * X * E + 1) :=
         mul_le_mul (mul_le_mul_of_nonneg_left hdb (by positivity)) (by linarith) (by positivity)
@@ -399,7 +423,7 @@ calculus degree over `F_p` larger than `n/2 - 4 (n / ⌊√k⌋)` needs size
 theorem conneryd_depth2 (p : ℕ) [Fact p.Prime] : ∃ n0 : ℕ, ∀ n k : ℕ, n0 ≤ n → 36864 ≤ k →
     (k : ℝ) ≤ 2 * Real.log n → ∀ (Φ : CNF) (V : Finset ℕ) (L : List Seq), V.card = n →
     (∀ C ∈ Φ, C.card ≤ k) → (1 : PP p) ∉ CD (cnfAx Φ) (n / 2 - 4 * (n / Nat.sqrt k)) →
-    FRefutes p 1 Φ L → (∀ S ∈ L, VarS V S) →
+    FRefutes p 1 Φ L → (∀ S ∈ L, FDeg.VarS V S) →
     Real.exp (cP' p * Real.sqrt k * Real.log n) ≤ (fSize L : ℝ) + L.length := by
   obtain ⟨n0, h⟩ := big_eventually p
   exact ⟨n0, fun n k hn hk hkL Φ V L hV hw hdeg hL hVL =>
@@ -410,7 +434,7 @@ theorem conneryd_depth2_crit (p : ℕ) [Fact p.Prime] : ∃ n0 : ℕ, ∀ n k : 
     (k : ℝ) ≤ 2 * Real.log n → ∀ (Φ : CNF) (V : Finset ℕ) (L : List Seq), V.card = n →
     (∀ C ∈ Φ, C.card ≤ k) →
     Conneryd.Crit Φ (n / 2 - 4 * (n / Nat.sqrt k)) (n / Nat.sqrt k) →
-    FRefutes p 1 Φ L → (∀ S ∈ L, VarS V S) →
+    FRefutes p 1 Φ L → (∀ S ∈ L, FDeg.VarS V S) →
     Real.exp (cP' p * Real.sqrt k * Real.log n) ≤ (fSize L : ℝ) + L.length := by
   obtain ⟨n0, h⟩ := conneryd_depth2 p
   refine ⟨n0, fun n k hn hk hkL Φ V L hV hw hG hL hVL => h n k hn hk hkL Φ V L hV hw ?_ hL hVL⟩
