@@ -248,7 +248,7 @@ theorem depth2_core {p : ℕ} [Fact p.Prime] {Φ : CNF} {V : Finset ℕ} {L : Li
     rw [hn]
     have h1 := Nn_pred_ratio n K (by
       have : (1 : ℝ) ≤ K := by linarith
-      exact_mod_cast this)
+      exact_mod_cast this) (by omega)
     have hNK : (0 : ℝ) < Nn n K := by exact_mod_cast Nn_pos' n K
     rw [le_div_iff₀ hNK]
     have h1R : (Nn n K : ℝ) * K ≤ Nn n (K - 1) * (n + 1) := by exact_mod_cast h1

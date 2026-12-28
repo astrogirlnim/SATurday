@@ -181,7 +181,7 @@ theorem vars_apx (c : ℕ → PP p → ZMod p) (t : ℕ) (G : Finset (PP p)) {V 
   unfold apx at hv
   obtain ⟨ν, _, hν⟩ := Finset.mem_biUnion.1
     (vars_prod (s := Finset.range t) (fun ν => (1 - (∑ g ∈ G, c ν g • g) ^ (p - 1) : PP p)) hv)
-  have h1 := vars_sub_subset hν
+  have h1 := vars_sub_subset _ hν
   rw [vars_one, Finset.empty_union] at h1
   have h2 := vars_pow _ _ h1
   obtain ⟨g, hg, hvg⟩ := Finset.mem_biUnion.1 (vars_sum_subset _ _ h2)
@@ -1104,7 +1104,7 @@ theorem depth2_size_degree {Φ : CNF} {V : Finset ℕ} {L : List Seq} {D K t1 t2
   set θ1 := p * Nn V.card K - (p - 1) * Nn V.card (K - 1) with hθ1
   set θ2 := p * Nn V.card K - (p - 1) * Nn V.card (K - d) with hθ2
   set hh := Module.finrank (ZMod p) (LinearMap.range (hMap Ax D V K)) with hhh
-  have hd1 : 1 ≤ d := by rw [hd]; exact Nat.mul_le_mul ht1 (by omega)
+  have hd1 : 1 ≤ d := by rw [hd]; exact Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by omega) (by omega))
   have hdp : p - 1 ≤ d := by rw [hd]; exact Nat.le_mul_of_pos_left _ ht1
   have hdd : t1 * ((p - 1) * 1) = d := by rw [hd, mul_one]
   have hdΔ : d ≤ t2 * ((p - 1) * d) := by

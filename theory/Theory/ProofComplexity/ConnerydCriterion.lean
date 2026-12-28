@@ -346,7 +346,7 @@ theorem local_ext (G : Crit F D s) {T : Finset ℕ} (hT : T.card ≤ D) {B : Fin
     push_cast at hle
     omega
   obtain ⟨φ, hφinj, hφmem⟩ :=
-    (Finset.all_card_le_biUnion_card_iff_exists_injective (fun C : (B \ A) => cvars C.1 \ S)).1
+    (Finset.all_card_le_biUnion_card_iff_exists_injective (fun C : ↥(B \ A) => cvars C.1 \ S)).1
       (by
         intro L
         have := hall (L.map (Function.Embedding.subtype _)) (by
@@ -355,15 +355,15 @@ theorem local_ext (G : Crit F D s) {T : Finset ℕ} (hT : T.card ≤ D) {B : Fin
         refine this.trans (le_of_eq ?_)
         congr 1; ext x; simp)
   -- choose for each clause a literal on its matched variable
-  have hlit : ∀ C : (B \ A), ∃ l ∈ C.1, l.var = φ C := by
+  have hlit : ∀ C : ↥(B \ A), ∃ l ∈ C.1, l.var = φ C := by
     intro C
     have := (Finset.mem_sdiff.1 (hφmem C)).1
     unfold cvars at this
     obtain ⟨l, hl, he⟩ := Finset.mem_image.1 this
     exact ⟨l, hl, he⟩
   choose lit hlitC hlitv using hlit
-  let P1 : Finset ℕ := (Finset.univ.filter fun C : (B \ A) => (lit C).pos = true).image φ
-  let P0 : Finset ℕ := (Finset.univ.filter fun C : (B \ A) => (lit C).pos = false).image φ
+  let P1 : Finset ℕ := (Finset.univ.filter fun C : ↥(B \ A) => (lit C).pos = true).image φ
+  let P0 : Finset ℕ := (Finset.univ.filter fun C : ↥(B \ A) => (lit C).pos = false).image φ
   refine ⟨P1, P0, ?_, ?_, ?_⟩
   · rw [Finset.disjoint_left]
     intro x h1 h0

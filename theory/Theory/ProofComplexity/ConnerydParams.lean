@@ -30,7 +30,7 @@ theorem choose_rel (n j : ℕ) : n.choose (j + 1) * (j + 1) = n.choose j * (n - 
   Nat.choose_succ_right_eq n j
 
 /-- `N_n(K) K ≤ N_n(K-1) (n+1)`. -/
-theorem Nn_pred_ratio (n K : ℕ) (hK : 1 ≤ K) : Nn n K * K ≤ Nn n (K - 1) * (n + 1) := by
+theorem Nn_pred_ratio (n K : ℕ) (hK : 1 ≤ K) (hKn : K ≤ n) : Nn n K * K ≤ Nn n (K - 1) * (n + 1) := by
   obtain ⟨j, rfl⟩ : ∃ j, K = j + 1 := ⟨K - 1, by omega⟩
   simp only [Nat.add_sub_cancel]
   rw [Nn_succ]
@@ -167,12 +167,13 @@ theorem ratio_le_exp {p N N' : ℕ} (hp : 2 ≤ p) (hN : 0 < N) (hN' : N' ≤ N)
   have hN'0 : (0 : ℝ) ≤ N' := Nat.cast_nonneg _
   have hpN : (0 : ℝ) < p * N := by positivity
   have e : ((p : ℝ) * N - ((p : ℝ) - 1) * N') / (p * N) = 1 - (1 - 1 / p) * (N' / N) := by
-    field_simp; ring
+    field_simp
   rw [e]
   refine le_trans ?_ (Real.add_one_le_exp _)
   have h1 : (1 : ℝ) / 2 ≤ 1 - 1 / p := by
-    rw [le_sub_iff_add_le, ← le_sub_iff_add_le']; norm_num
-    rw [div_le_iff₀ (by linarith)]; linarith
+    have : (1 : ℝ) / p ≤ 1 / 2 := by
+      rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
+    linarith
   have h2 : (0 : ℝ) ≤ N' / N := by positivity
   nlinarith
 
@@ -180,14 +181,14 @@ theorem ratio_le_exp {p N N' : ℕ} (hp : 2 ≤ p) (hN : 0 < N) (hN' : N' ≤ N)
 `β₁ ≤ N(K-1)/N(K)`, `β₂ ≤ N(K-d)/N(K)` and `t_i β_i / 2 ≥ λ`, then no such refutation exists. -/
 theorem depth2_contra {Φ : CNF} {V : Finset ℕ} {L : List Seq} {D K t1 t2 w : ℕ}
     {p : ℕ} [Fact p.Prime]
-    (hL : FRefutes p 1 Φ L) (hV : ∀ S ∈ L, VarS V S) (hw : ∀ C ∈ Φ, C.card ≤ w)
+    (hL : FRefutes p 1 Φ L) (hV : ∀ S ∈ L, FDeg.VarS V S) (hw : ∀ C ∈ Φ, C.card ≤ w)
     (hD : 2 ≤ D) (h1 : (1 : PP p) ∉ CD (cnfAx Φ) D) (ht1 : 1 ≤ t1) (ht2 : 1 ≤ t2)
     (hdK : t1 * (p - 1) ≤ K) (hKn : K ≤ V.card)
     (hb : K + 2 * (t2 * ((p - 1) * (t1 * (p - 1)))) + 4 * (t1 * (p - 1)) + w ≤ D)
     {lam β1 β2 : ℝ} (hS : 2 * ((fSize L : ℝ) + L.length) ≤ Real.exp lam)
     (hβ1 : β1 ≤ (Nn V.card (K - 1) : ℝ) / Nn V.card K)
     (hβ2 : β2 ≤ (Nn V.card (K - t1 * (p - 1)) : ℝ) / Nn V.card K)
-    (h1λ : lam ≤ t1 * β1 / 2) (h2λ : lam ≤ t2 * β2 / 2) : False := by
+    (h1l : lam ≤ t1 * β1 / 2) (h2l : lam ≤ t2 * β2 / 2) : False := by
   have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
   have hmain := depth2_size_degree hL hV hw hD h1 ht1 ht2 hdK hKn hb
   set N := Nn V.card K
@@ -217,7 +218,7 @@ theorem depth2_contra {Φ : CNF} {V : Finset ℕ} {L : List Seq} {D K t1 t2 w : 
         ((θ2 : ℝ) ^ t2 / (A : ℝ) ^ t2) - 1 =
         ((fSize L : ℝ) * (θ1 : ℝ) ^ t1 * (A : ℝ) ^ t2 + (L.length : ℝ) * (θ2 : ℝ) ^ t2 * (A : ℝ) ^ t1
           - (A : ℝ) ^ t1 * (A : ℝ) ^ t2) / ((A : ℝ) ^ t1 * (A : ℝ) ^ t2) := by
-      field_simp; ring
+      field_simp
     rw [this]
     exact div_nonneg (by linarith) (by positivity)
   have hp1 : ((θ1 : ℝ) / A) ^ t1 ≤ Real.exp (-lam) := by
