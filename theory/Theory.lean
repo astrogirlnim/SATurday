@@ -143,6 +143,11 @@ import Theory.ProofComplexity.ReviewNonvacuity
 import Theory.ProofComplexity.ReviewPadding
 import Theory.ProofComplexity.PadExact
 import Theory.ProofComplexity.C1Exact
+import Theory.ProofComplexity.ConnerydCriterion
+import Theory.ProofComplexity.ConnerydSim
+import Theory.ProofComplexity.ConnerydParams
+import Theory.ProofComplexity.ConnerydMain
+import Theory.ProofComplexity.ConnerydFrontier
 
 /-!
 # SATurday Theory Library
