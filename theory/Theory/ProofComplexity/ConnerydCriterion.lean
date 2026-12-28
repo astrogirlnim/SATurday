@@ -575,6 +575,121 @@ theorem clause_mem_cl (G : Crit F D s) {C : Clause} (hC : C ∈ F) :
   push_cast at h1
   omega
 
+/-! ## The criterion (Theorem 3.1) -/
+
+theorem ml_clause_supp (C : Clause) :
+    ∀ T ∈ (ml (clausePoly (F := K) C)).support, T ⊆ cvars C := by
+  intro T hT
+  obtain ⟨m, hm, rfl⟩ := support_ml_subset _ T hT
+  intro x hx
+  have hxv : x ∈ (clausePoly (F := K) C).vars := (MvPolynomial.mem_vars x).2 ⟨m, hm, hx⟩
+  unfold clausePoly at hxv
+  obtain ⟨l, hl, hxl⟩ := Finset.mem_biUnion.1 (MvPolynomial.vars_prod _ hxv)
+  have hx' : x = l.var := by
+    unfold litPoly at hxl
+    split_ifs at hxl
+    · have h2 := MvPolynomial.vars_sub_subset _ hxl
+      rw [MvPolynomial.vars_one, Finset.empty_union, MvPolynomial.vars_X] at h2
+      exact Finset.mem_singleton.1 h2
+    · rw [MvPolynomial.vars_X] at hxl; exact Finset.mem_singleton.1 hxl
+  rw [hx']; exact Finset.mem_image_of_mem _ hl
+
+theorem ml_clause_mem {B : Finset Clause} {C : Clause} (hC : C ∈ B) :
+    ml (clausePoly (F := K) C) ∈ vsub (F := K) (Zs B) := by
+  intro a ha
+  rw [TseitinEdge.ev_ml]
+  obtain ⟨l, hl, hsat⟩ := ha C hC
+  unfold clausePoly
+  rw [map_prod]
+  refine Finset.prod_eq_zero hl ?_
+  unfold litPoly
+  cases hp : l.pos
+  · rw [hp] at hsat
+    have : l.var ∉ a := fun h => absurd (hsat.1 h) (by simp)
+    simp [TseitinEdge.pt, this]
+  · have : l.var ∈ a := hsat.2 hp
+    simp [TseitinEdge.pt, this]
+
+theorem conn_axiom (G : Crit F D s) {C : Clause} (hC : C ∈ F) :
+    Conneryd.Rop (K := K) F s (ml (clausePoly (F := K) C)) = 0 := by
+  have hU := G.width C hC
+  have hB : cl F s (cvars C) ∈ adm F s := (mem_maxers.1 (cl_max G hU)).1
+  have hg : ∀ T ∈ (ml (clausePoly (F := K) C)).support,
+      T.card ≤ D ∧ cl F s T ⊆ cl F s (cvars C) := fun T hT => by
+    have hTC := ml_clause_supp C T hT
+    exact ⟨(Finset.card_le_card hTC).trans hU, cl_mono G hTC hU⟩
+  rw [Conneryd.Rop_eq_rdc G hB hg]
+  exact rdc_of_mem (ml_clause_mem (clause_mem_cl G hC))
+
+theorem conn_step (G : Crit F D s) (T : Finset ℕ) (i : ℕ) (hT : T.card < D) :
+    Conneryd.Rop (K := K) F s (shl {i} (Finsupp.single T (1 : K))) =
+      Conneryd.Rop F s (shl {i} (Conneryd.Rop F s (Finsupp.single T (1 : K)))) := by
+  set tx : Finset ℕ := T ∪ {i} with htx
+  have hc1 : ∀ U : Finset ℕ, (U ∪ {i}).card ≤ U.card + 1 := fun U => by
+    calc (U ∪ {i}).card ≤ U.card + ({i} : Finset ℕ).card := Finset.card_union_le _ _
+      _ = U.card + 1 := by simp
+  have htxc : tx.card ≤ D := by have := hc1 T; rw [← htx] at this; omega
+  have hTtx : T ⊆ tx := Finset.subset_union_left
+  have hclT : cl F s T ⊆ cl F s tx := cl_mono G hTtx htxc
+  have hB : cl F s tx ∈ adm F s := (mem_maxers.1 (cl_max G htxc)).1
+  have hsup : ∀ U ∈ (Conneryd.Rt (K := K) F s T).support, U ⊆ T ∪ nb (cl F s T) := by
+    refine rdc_supp_sub (Zs_inter Finset.subset_union_right) ?_
+    intro U hU
+    rw [Finset.mem_singleton.1 (Finsupp.support_single_subset hU)]
+    exact Finset.subset_union_left
+  have hcard : ∀ U ∈ (Conneryd.Rt (K := K) F s T).support, U.card ≤ T.card :=
+    rdc_card_le _ _ _
+  rw [Conneryd.Rop_single, shl_single, Conneryd.Rop_single]
+  have hR : Conneryd.Rop F s (shl {i} (Conneryd.Rt (K := K) F s T)) =
+      rdc (vsub (F := K) (Zs (cl F s tx))) (shl {i} (Conneryd.Rt F s T)) := by
+    refine Conneryd.Rop_eq_rdc G hB fun W hW => ?_
+    obtain ⟨U, hU, rfl⟩ := support_shl_subset {i} _ W hW
+    have hUc : (U ∪ {i}).card ≤ D := by
+      have := hc1 U; have := hcard U hU; omega
+    refine ⟨hUc, cl_absorb G htxc hUc ?_⟩
+    intro x hx
+    rcases Finset.mem_union.1 hx with hx | hx
+    · rcases Finset.mem_union.1 (hsup U hU hx) with h | h
+      · exact Finset.mem_union_left _ (hTtx h)
+      · exact Finset.mem_union_right _ (nb_mono hclT h)
+    · exact Finset.mem_union_left _ (Finset.mem_union_right _ hx)
+  rw [hR]
+  have hL : Conneryd.Rt (K := K) F s tx =
+      rdc (vsub (F := K) (Zs (cl F s tx))) (Finsupp.single tx 1) := rfl
+  rw [hL]
+  symm
+  refine rdc_congr ?_
+  have hmem : Conneryd.Rt (K := K) F s T - Finsupp.single T 1 ∈ vsub (F := K) (Zs (cl F s tx)) := by
+    have := (rdc_spec (vsub (F := K) (Zs (cl F s T))) (Finsupp.single T 1)).mem
+    have e : Conneryd.Rt (K := K) F s T - Finsupp.single T 1 =
+        -(Finsupp.single T 1 - rdc (vsub (F := K) (Zs (cl F s T))) (Finsupp.single T 1)) := by
+      unfold Conneryd.Rt; abel
+    rw [e]
+    exact Submodule.neg_mem _ (vsub_mono (Zs_anti hclT) this)
+  have := shl_mem_vsub hmem {i}
+  rw [map_sub, shl_single] at this
+  exact this
+
+theorem conn_one (G : Crit F D s) : Conneryd.Rop (K := K) F s (Finsupp.single ∅ 1) ≠ 0 := by
+  rw [Conneryd.Rop_single]
+  intro h0
+  have h0D : (∅ : Finset ℕ).card ≤ D := by simp
+  obtain ⟨a, ha⟩ := G.small _ (cl_sub G h0D) (cl_small G h0D)
+  have hmem := (rdc_spec (vsub (F := K) (Zs (cl F s ∅))) (Finsupp.single ∅ 1)).mem
+  unfold Conneryd.Rt at h0
+  rw [h0, sub_zero] at hmem
+  have := hmem a ha
+  rw [ev_single, if_pos (by simp)] at this
+  exact one_ne_zero this
+
+/-- **Conneryd, Theorem 3.1.**  Under the expansion conditions `Crit F D s`, the CNF `F` has no
+polynomial calculus refutation of degree `≤ D`, over any field. -/
+theorem conneryd_criterion (G : Crit F D s) : ¬ PCD (cnfAx (F := K) F) D 1 :=
+  no_refutation_of_operator (Conneryd.Rop F s) D
+    (fun q hq => by obtain ⟨C, hC, rfl⟩ := hq; exact conn_axiom G hC)
+    (fun T i hT => conn_step G T i hT)
+    (conn_one G)
+
 end
 
 end SATurday.ProofComplexity.Conneryd
