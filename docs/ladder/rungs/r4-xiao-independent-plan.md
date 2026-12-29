@@ -432,7 +432,10 @@ Parts A and B.
 
 ## 10. Progress log
 
-Session count for C6 (stop rule: 6): **1 of 6 used.**
+Session count for C6 (stop rule: 6): **2 of 6 used.** After session 2 both items named in the stop
+rule are proved: the tridiagonal marginals with their tail bounds (step 1) and the
+second-difference inequality (step 4). C6 as a whole is not finished; what is left is listed at the
+end of the session 2 record.
 
 ### C6 session 1 (2026-12-29): step 1 of 5.2, the tridiagonal marginals
 
@@ -512,3 +515,114 @@ step 5 half. That is 7 to 9 sessions for C6 in total, inside the 6 to 9 of Secti
 rule (steps 1 and 4 proved after 6 sessions) the order should change: do the tails next, then go
 straight to step 4 (the second-difference inequality) in sessions 2 to 4, and leave the
 deterministic parts 2 and 3 above and Hermite (step 3 of 5.2) for after, since they carry no risk.
+
+### C6 session 2 (2026-12-29): the tail bounds of step 1, and step 4 of 5.2
+
+Clean-room record for this session. Read: this plan (Sections 5.2 and 10), the four `GaussHerm`
+files of session 1, `docs/ladder/judiciary.md`, the gate script, and Mathlib at our pin (the real
+Gaussian and its moment generating function, the Chernoff bounds in `Moments/Basic`, the Gaussian
+integral, `Integral/Pi`, the spectral theorem for Hermitian matrices, the rotation invariance of a
+centered Gaussian in `Gaussian/Fernique`, Fatou's lemma). The paper was not opened again; the
+session worked from Section 5.2 of this plan. Not read or opened: his repository, any `Xiao*.lean`
+file, the branches `r4/xiao-port` and `backup/xiao-port-replay`, the worktree
+`SATurday-wt/xiao-port`, `/Volumes/SSK Drive/xiao-build`. No web search.
+
+Lean written (three files, about 1,590 lines, no `sorry`, no new pin, no lock change). The main
+theorems depend on `propext`, `Classical.choice`, `Quot.sound` only (`#print axioms`, by hand).
+
+| file | lines | content |
+|---|---|---|
+| `GaussHermTails.lean` | 383 | `gaussianReal_abs_tail`: `P(|N(0, v)| ≥ s) ≤ 2 exp(-s²/(2v))`. `mgf_half_norm_sq`: for a standard Gaussian `g` of `ℂ^m` the moment generating function of `‖g‖²/2` is `(1 - λ)^(-m)`. `stdGaussian_norm_tail`: `P(|‖g‖/√2 - √m| ≥ t) ≤ 2 exp(-t²)`. `tdDiag_tail`, `tdOff_tail`: the same two bounds for the entries of the tridiagonal form, for every measurable choice of unitaries |
+| `GaussHermTopEig.lean` | 438 | `topEig M`: the supremum of the Rayleigh form over unit vectors; Rayleigh bound for all vectors, homogeneity, invariance under unitary conjugation, value on a real diagonal matrix. `topEig_second_diff_diag`: the exact second-difference inequality at a diagonal matrix. `topEig_second_diff_degenerate`: at a repeated top entry the second difference is at least linear in `t` |
+| `GaussHermSecondDiff.lean` | 768 | `stdGaussian_map_cos_sin` (rotation), `integral_norm_sq_hermOf_apply` (`E |a_ij|² = v`), `lamTop` Lipschitz and integrable, `integral_secDiff` (the expected second difference, exactly), `secDiff_lower`, `integral_resS`, and the two results below |
+
+The two results of step 4, for `x` a standard Gaussian point of `Gin n`, `A = hermOf v x`,
+`λ₁ = lamTop v x` and `λ_i = eig v x i` (Mathlib's eigenvalues of `A`):
+
+```
+theorem lintegral_gapSum_le (hv : 0 ≤ v) :
+    ∫⁻ x, ENNReal.ofReal (2 * v * gapSum v x) ∂(stdGaussian (Gin n))
+      ≤ ENNReal.ofReal (∫ x, lamTop v x ∂(stdGaussian (Gin n)))
+
+theorem ae_top_simple (hv : 0 < v) :
+    ∀ᵐ x ∂(stdGaussian (Gin n)), ∀ i j, eig v x i = lamTop v x → eig v x j = lamTop v x → i = j
+```
+
+Here `gapSum v x = Σ 1 / (λ₁ - λ_i)` over the eigenvalues strictly below `λ₁`. With `v = 1/b` the
+first is `E Σ_{i ≥ 2} 1 / (λ₁ - λ_i) ≤ (b/2) E λ₁`, which is step 4, and the second says that the
+sum leaves out nothing but `λ₁` itself, almost surely.
+
+How the proof differs from the paper's sketch and from my fill-in in 5.2. It is simpler than both,
+and the changes are recorded in the file headers.
+
+- No derivative of an eigenvalue, no Gaussian integration by parts, no Cameron-Martin shift and no
+  Euler identity. For independent standard Gaussian `x` and `g`, rotation invariance gives
+  `x + t g ~ √(1 + t²) x`, and `λ₁` is positively homogeneous, so
+  `E [λ₁(x + t g) + λ₁(x - t g) - 2 λ₁(x)] = 2 (√(1 + t²) - 1) E λ₁ ≤ t² E λ₁` exactly. The
+  direction of the second difference is itself Gaussian, which replaces the sum over coordinates.
+- The deterministic lower bound has no cubic error term. In the eigenbasis of `A`, with test
+  vectors `e ± t u`, `u_i = K_{i1} / (λ₁ - λ_i)`, the odd terms cancel between `+t` and `-t` and
+  both vectors have squared norm `1 + t² N`, so
+  `2 t² S ≤ (second difference) (1 + t² N)` with `S = Σ |K_{i1}|² / (λ₁ - λ_i)` and
+  `N = Σ |K_{i1}|² / (λ₁ - λ_i)²`. The sums run over `λ_i < λ₁` only, so no simplicity of `λ₁` is
+  assumed at this point.
+- Measurability of eigenvectors is avoided. For fixed `x` the direction `g` is conjugated by the
+  eigenvector matrix of `x`, which does not change its law, and the integral over `g` is taken
+  first. Fatou's lemma is then used twice, in `g` at fixed `x` and in `x`; the second use needs
+  only the measurability of `x ↦ ∫ (second difference) dg`, which is a parametric integral of a
+  continuous function. The left side of `lintegral_gapSum_le` is a lower integral and the theorem
+  holds as stated without knowing that `gapSum` is measurable.
+- Almost sure simplicity of `λ₁` was not in the plan as a separate item, and the paper does not
+  mention it. It is needed (with Lean's `1/0 = 0` the bare inequality would say nothing about a
+  zero gap). It falls out of the same second differences.
+
+Check of the constant: for `n = 2`, `v = 1` both sides can be computed by hand
+(`λ₁ - λ₂ = √2 χ₃`), and they are equal, `1/√π` each. So the inequality is sharp, as it should be:
+in truth it is an identity.
+
+A point of Lean hygiene: the real scalar action on `Gin n` is found through `WithLp`, and at our
+toolchain the general `Module` lemmas and the `ContinuousConstSMul` instance do not match it unless
+`backward.isDefEq.respectTransparency` is switched off. Three sections of
+`GaussHermSecondDiff.lean` switch it off, as several Mathlib files on `PiLp` do.
+
+What is left of C6 after session 2.
+
+1. Step 1, deterministic part: the product of the block Householder matrices conjugates a Hermitian
+   `A` to the real symmetric tridiagonal matrix with entries `tdDiag`, `tdOff`, hence the same
+   eigenvalues (unchanged from the session 1 list).
+2. Step 1, perturbation: Weyl's inequality for the sorted eigenvalues, or the two special cases
+   used downstream. `topEig` is already the Rayleigh supremum, so `|λ₁(A) - λ₁(B)| ≤ ‖A - B‖` is a
+   few lines; `λ₂` and the resolvent sum need Courant-Fischer or a deflation. This also gives the
+   measurability of the eigenvalues in `x`, which step 5 needs for Markov's inequality and which
+   lets `lintegral_gapSum_le` be restated on the law `gaussHerm n v`.
+3. Step 1, assembly: the union bound over the `2b - 1` entries, from `tdDiag_tail` and
+   `tdOff_tail`.
+4. Step 2: `‖J‖ ≤ 2`, `λ₁(J) > 3/2`, and `E λ₁ ≤ 2 + O(η)` (needs a crude tail for `λ₁` off the
+   good event; `|lamTop v x| ≤ C ‖x‖` and Cauchy-Schwarz will do).
+5. Step 3: Hermite polynomials and the bulk sum `Σ_{i ≥ 3} 1 / (λ₁ - λ_i) ≥ b - O(b^0.76)`.
+6. Step 5: subtract and apply Markov. The eigenvalues in `gapSum` are Mathlib's `eigenvalues` of
+   `hermOf v x`; those of the tridiagonal matrix agree with them as a multiset by item 1.
+
+Doubts and findings about the paper's sketch after session 2.
+
+- No error found in step 4. The inequality is now machine checked, with a proof that does not use
+  the paper's method, so the paper's remark that second differences and Fatou handle integrability
+  is confirmed in substance.
+- The paper's step 4 is silent on a repeated top eigenvalue. This is a gap in the sketch, not an
+  error; `ae_top_simple` closes it.
+- Nothing in this session touched the tight exponents of step 3. That is now the place where an
+  error in the sketch, if there is one, would show.
+
+Gate and merge: see the commit log of `r4/xiao-indep`. The gate was run on the branch after merging
+local `main` into it, and again on `main` after the merge. Nothing was pushed. As in session 1 the
+new declarations are not in `accepted_declarations.txt`.
+
+Budget, honestly. Sessions 1 and 2 did what the plan feared would take four to six sessions, and
+the two risky pieces of measure theory are behind us. The rest of C6 is items 1 to 6 above: items
+1 to 3 about two sessions, item 4 half a session, item 5 (Hermite, with the tight exponents) two
+sessions, item 6 half to one. That is 5 to 6 more sessions, 7 to 8 in total for C6, inside the 6 to
+9 of Section 4 and at the low end of it. The stop rule as written (step 1's marginals and step 4
+proved within 6 sessions) is met at session 2. All of C6 within 6 sessions is possible but not
+likely; 7 or 8 is the honest number. The odds for "C6 lands within 9 sessions" in Section 8 move
+from 60% to about 85%; the remaining risk is the exponent bookkeeping in step 3 and the size of
+Weyl's inequality, not measure theory.
