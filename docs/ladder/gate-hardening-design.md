@@ -1,6 +1,8 @@
 # Gate hardening: per-declaration sorry check and statement lock (design)
 
-Status: design only. `scripts/check_axioms.sh` is unchanged. Counts below are at commit `6bee96e`.
+Status: **built** (2026-12-29). Commands are in `judiciary.md`; measured behaviour and the differences
+from this design are in "As built" at the end. Counts below are at commit `6bee96e`; the problem and
+design sections are kept as written.
 
 ## Problem
 
@@ -96,3 +98,64 @@ And one must PASS: renaming a bound variable in `r4_target`.
 
 One or two sessions and one full gate run to validate. The closure walk should add little to the build time
 (not measured). The CI workflow needs no change, since it calls the same script.
+
+## As built
+
+Code: `scripts/gate/CheckDecls.lean` (facts), `scripts/gate/gate.py` (policy), `scripts/relock.sh`.
+
+Differences from the design above:
+
+- Sign-off is checked against **every commit since the gate was introduced**, not the merge base with
+  `main`: on `main` itself the merge base is `HEAD`, which would hide a committed change. The CI
+  checkout now uses `fetch-depth: 0`; a shallow history fails.
+- Backstop added: every "declaration uses sorry" build warning must lie inside an open pin, so a sorry
+  in an `example`, which leaves no constant, is also caught.
+- Per-constant hashes are in `scripts/statement_lock_deps.txt`, used only to name what changed.
+- The accepted-declaration axiom check (step 3) is unchanged.
+
+The first lock and pin list are a baseline (35 entries: 14 pins, 19 headlines, 2 toolchain files;
+417 project constants under them). The owner has not reviewed them statement by statement.
+
+## Test record (2026-12-29)
+
+Throwaway commits on a scratch branch, since deleted; none was merged.
+
+**Current tree.** 26210 constants in 233 modules; all 14 sorries attributed to the 14 listed pins; one
+declaration conditional on a pin (`ConnerydFrontier.conneryd_random_depth2`); 2781 accepted
+declarations within the three axioms.
+
+**(a) Stray sorry in `frefutes_of_unsat` (`AC0pFrege.lean`, which also holds the R4 pin).** The old
+step 2 passes this file, since it contains "Frontier". New gate, exit 1:
+
+```
+FAIL: sorry outside the open-pin list: SATurday.ProofComplexity.frefutes_of_unsat (Theory.ProofComplexity.AC0pFrege)
+FAIL: sorry warning outside every open pin: Theory/ProofComplexity/AC0pFrege.lean:598
+  conditional: SATurday.ProofComplexity.QP.countq_refutable
+FAIL: accepted declaration depends on an open pin: SATurday.ProofComplexity.QP.countq_refutable
+```
+
+(Step 3 also failed, since the lemma and a user of it are on the accepted list.)
+
+**(b) Changed pin statement** (`<` to `≤` in `log2_degree_target`), with a renamed hypothesis in
+`swphp_tseitin_degree_target` in the same commit. The build succeeds; the gate exits 1 with one
+failure, and the rename is not reported:
+
+```
+FAIL: statement lock: FDegFrontier.log2_degree_target changed via FDegFrontier.log2_degree_target
+```
+
+**(c) Relock without sign-off** (`relock.sh`, committed). Gate exit 1:
+
+```
+FAIL: no owner sign-off for change in 5dc8b4e; needs a row in docs/ladder/lock-approvals.md:
+    | statement_lock.txt | FDegFrontier.log2_degree_target | a59a680d... | 60f6fe7b... | <date> | <owner's words> |
+```
+
+**Partial checks, without a build of the change.** Removing an accepted declaration and adding a pin
+name in the working tree are each reported as needing sign-off. Altering the serialization of `FStep`
+or `cnfSize` in the extracted facts makes the culprit under `r4_target` that constant; no real source
+change to a definition under a pin was run through the whole gate.
+
+Not run: a new sorried theorem inside a `Frontier` namespace (same code path as (a)). A module not
+imported by `Theory.lean` is still built and checked, since the lakefile globs all of `Theory/`.
+
