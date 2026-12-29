@@ -492,7 +492,13 @@ Doubts and findings about the paper's sketch so far:
 - Weyl's inequality is a real cost that Section 4 did not list separately (it sits inside the
   line count of C6).
 - The literature scan asked for in Section 9 (a shorter published proof of a polynomial lower
-  bound on the top gap) was not done in this session and is still open.
+  bound on the top gap) was done only briefly: one web search at the end of the session. It found
+  no elementary non-asymptotic bound for the top gap of the GUE. The nearest results are exact
+  finite-`N` formulas for the density of the top gap (Perret and Schehr), bulk gap tails (Tao),
+  and tail bounds for single gaps of Wigner matrices (Nguyen, Tao and Vu), which as far as I can
+  tell give a gap of order `b^(-2)` in our normalization at constant probability, far short of the
+  `b^(-0.77)` that Lemma 5.1 needs. None of these was read in full. So Appendix B remains the
+  route; a proper scan is still open.
 
 Gate and merge: see the commit log of `r4/xiao-indep`; the gate was run on the merged tree before
 the merge into local `main`. Nothing was pushed. The new declarations are not in
