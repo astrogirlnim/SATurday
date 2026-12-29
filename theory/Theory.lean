@@ -155,6 +155,9 @@ import Theory.ProofComplexity.GaussHermHouseholder
 import Theory.ProofComplexity.GaussHermTails
 import Theory.ProofComplexity.GaussHermTopEig
 import Theory.ProofComplexity.GaussHermSecondDiff
+import Theory.ProofComplexity.GaussHermTridiagMat
+import Theory.ProofComplexity.GaussHermWeyl
+import Theory.ProofComplexity.GaussHermSpectrum
 
 /-!
 # SATurday Theory Library
