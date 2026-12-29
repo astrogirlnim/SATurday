@@ -320,6 +320,304 @@ theorem integral_secDiff (t : ℝ) :
 
 end Lam
 
+/-! ## The pointwise lower bound for the second difference -/
+
+section Lower
+
+set_option backward.isDefEq.respectTransparency false
+
+variable {n : ℕ} (v : ℝ)
+
+/-- The eigenvalues of `hermOf v x`. -/
+def eig (x : Gin n) : Fin n → ℝ := (hermOf_isHermitian v x).eigenvalues
+
+/-- The unitary matrix of eigenvectors of `hermOf v x`. -/
+def eigU (x : Gin n) : Matrix.unitaryGroup (Fin n) ℂ :=
+  (hermOf_isHermitian v x).eigenvectorUnitary
+
+theorem hermOf_eq_conj (x : Gin n) :
+    hermOf v x = (eigU v x).1 * rdiag (eig v x) * star (eigU v x).1 := by
+  have h := (hermOf_isHermitian v x).spectral_theorem
+  rw [Unitary.conjStarAlgAut_apply] at h
+  exact h
+
+theorem hermOf_rot (U : Matrix.unitaryGroup (Fin n) ℂ) (g : Gin n) :
+    hermOf v (conjL (star U) g) = star U.1 * hermOf v g * U.1 := by
+  rw [hermOf_conjL]
+  simp
+
+theorem conj_rot_cancel (U : Matrix.unitaryGroup (Fin n) ℂ) (H : Matrix (Fin n) (Fin n) ℂ) :
+    U.1 * (star U.1 * H * U.1) * star U.1 = H := by
+  have h1 : U.1 * star U.1 = 1 := Matrix.mem_unitaryGroup_iff.1 U.2
+  calc U.1 * (star U.1 * H * U.1) * star U.1
+      = (U.1 * star U.1) * H * (U.1 * star U.1) := by simp only [Matrix.mul_assoc]
+    _ = H := by rw [h1, Matrix.one_mul, Matrix.mul_one]
+
+variable [NeZero n]
+
+theorem lamTop_eq_eig (x : Gin n) {i0 : Fin n} (hmax : ∀ i, eig v x i ≤ eig v x i0) :
+    lamTop v x = eig v x i0 := by
+  unfold lamTop
+  rw [hermOf_eq_conj, topEig_conj, topEig_rdiag _ hmax]
+
+theorem lamTop_add_smul_eq (x g : Gin n) (t : ℝ) :
+    lamTop v (x + t • g)
+      = topEig (rdiag (eig v x) + (t : ℂ) • hermOf v (conjL (star (eigU v x)) g)) := by
+  unfold lamTop
+  have e : hermOf v (x + t • g) = (eigU v x).1
+      * (rdiag (eig v x) + (t : ℂ) • hermOf v (conjL (star (eigU v x)) g))
+      * star (eigU v x).1 := by
+    rw [hermOf_add_smul, hermOf_rot, Matrix.mul_add, Matrix.add_mul, ← hermOf_eq_conj,
+      Matrix.mul_smul, Matrix.smul_mul, conj_rot_cancel]
+  rw [e, topEig_conj]
+
+theorem lamTop_sub_smul_eq (x g : Gin n) (t : ℝ) :
+    lamTop v (x - t • g)
+      = topEig (rdiag (eig v x) - (t : ℂ) • hermOf v (conjL (star (eigU v x)) g)) := by
+  unfold lamTop
+  have e : hermOf v (x - t • g) = (eigU v x).1
+      * (rdiag (eig v x) - (t : ℂ) • hermOf v (conjL (star (eigU v x)) g))
+      * star (eigU v x).1 := by
+    rw [hermOf_sub_smul, hermOf_rot, Matrix.mul_sub, Matrix.sub_mul, ← hermOf_eq_conj,
+      Matrix.mul_smul, Matrix.smul_mul, conj_rot_cancel]
+  rw [e, topEig_conj]
+
+/-- The second difference of the top eigenvalue is bounded below, with no error term, in the
+eigenbasis of `x`. -/
+theorem secDiff_lower (x g : Gin n) (t : ℝ) {i0 : Fin n}
+    (hmax : ∀ i, eig v x i ≤ eig v x i0) :
+    2 * t ^ 2 * resS (eig v x) i0 (hermOf v (conjL (star (eigU v x)) g))
+      ≤ secDiff v t x g
+        * (1 + t ^ 2 * resN (eig v x) i0 (hermOf v (conjL (star (eigU v x)) g))) := by
+  unfold secDiff
+  rw [lamTop_add_smul_eq, lamTop_sub_smul_eq, lamTop_eq_eig v x hmax]
+  exact topEig_second_diff_diag _ _ _ (hermOf_isHermitian v _) t
+
+theorem secDiff_nonneg (t : ℝ) (x g : Gin n) : 0 ≤ secDiff v t x g := by
+  obtain ⟨i0, hmax⟩ := Finite.exists_max (eig v x)
+  have h := secDiff_lower v x g t hmax
+  have hS := resS_nonneg (eig v x) i0 (hermOf v (conjL (star (eigU v x)) g))
+  have hN := resN_nonneg (eig v x) i0 (hermOf v (conjL (star (eigU v x)) g))
+  have h1 : 0 ≤ secDiff v t x g
+      * (1 + t ^ 2 * resN (eig v x) i0 (hermOf v (conjL (star (eigU v x)) g))) :=
+    le_trans (by positivity) h
+  exact nonneg_of_mul_nonneg_left h1 (by positivity)
+
+end Lower
+
+/-! ## Integrating over the direction -/
+
+section Direction
+
+variable {n : ℕ} (v : ℝ) (d : Fin n → ℝ) (i0 : Fin n)
+
+/-- `Σ 1 / (d i0 - d i)` over the indices with `d i < d i0`. -/
+def gapOf (d : Fin n → ℝ) (i0 : Fin n) : ℝ := ∑ i, if d i < d i0 then (d i0 - d i)⁻¹ else 0
+
+theorem gapOf_nonneg : 0 ≤ gapOf d i0 := by
+  refine Finset.sum_nonneg fun i _ => ?_
+  split_ifs with h
+  · exact inv_nonneg.2 (sub_pos.2 h).le
+  · exact le_rfl
+
+theorem measurable_hermOf_apply (i j : Fin n) : Measurable fun g : Gin n => hermOf v g i j :=
+  (measurable_pi_apply j).comp ((measurable_pi_apply i).comp (measurable_hermOf v))
+
+theorem measurable_resS : Measurable fun g : Gin n => resS d i0 (hermOf v g) := by
+  unfold resS
+  refine Finset.measurable_sum _ fun i _ => ?_
+  by_cases h : d i < d i0
+  · simp only [h, if_true]
+    exact ((measurable_hermOf_apply v i i0).norm.pow_const 2).div_const _
+  · simp only [h, if_false]
+    exact measurable_const
+
+theorem measurable_resN : Measurable fun g : Gin n => resN d i0 (hermOf v g) := by
+  unfold resN
+  refine Finset.measurable_sum _ fun i _ => ?_
+  by_cases h : d i < d i0
+  · simp only [h, if_true]
+    exact ((measurable_hermOf_apply v i i0).norm.pow_const 2).div_const _
+  · simp only [h, if_false]
+    exact measurable_const
+
+/-- The expectation of `S` over a Gaussian direction. -/
+theorem integral_resS {v : ℝ} (hv : 0 ≤ v) :
+    Integrable (fun g : Gin n => resS d i0 (hermOf v g)) (stdGaussian (Gin n)) ∧
+      ∫ g, resS d i0 (hermOf v g) ∂(stdGaussian (Gin n)) = v * gapOf d i0 := by
+  have hterm : ∀ i, Integrable (fun g : Gin n =>
+        if d i < d i0 then ‖hermOf v g i i0‖ ^ 2 / (d i0 - d i) else 0) (stdGaussian (Gin n)) ∧
+      ∫ g : Gin n, (if d i < d i0 then ‖hermOf v g i i0‖ ^ 2 / (d i0 - d i) else 0)
+          ∂(stdGaussian (Gin n))
+        = v * (if d i < d i0 then (d i0 - d i)⁻¹ else 0) := by
+    intro i
+    by_cases h : d i < d i0
+    · have hi : i ≠ i0 := by
+        rintro rfl
+        exact lt_irrefl _ h
+      obtain ⟨hint, he⟩ := integral_norm_sq_hermOf_apply (n := n) hv hi
+      simp only [h, if_true]
+      refine ⟨hint.div_const _, ?_⟩
+      rw [integral_div, he, div_eq_mul_inv]
+    · simp only [h, if_false]
+      exact ⟨integrable_const _, by simp⟩
+  unfold resS gapOf
+  refine ⟨integrable_finset_sum _ fun i _ => (hterm i).1, ?_⟩
+  rw [integral_finset_sum _ fun i _ => (hterm i).1, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => (hterm i).2
+
+/-- The steps `1 / (k + 1)` along which the second differences are taken. -/
+def tk (k : ℕ) : ℝ := 1 / ((k : ℝ) + 1)
+
+theorem tk_pos (k : ℕ) : 0 < tk k := by
+  unfold tk
+  positivity
+
+theorem tendsto_tk : Tendsto tk atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+
+/-- Fatou's lemma in the direction `g`. -/
+theorem ofReal_gapOf_le_liminf {v : ℝ} (hv : 0 ≤ v) :
+    ENNReal.ofReal (2 * v * gapOf d i0)
+      ≤ liminf (fun k : ℕ => ∫⁻ g : Gin n, ENNReal.ofReal
+          (2 * resS d i0 (hermOf v g) / (1 + tk k ^ 2 * resN d i0 (hermOf v g)))
+          ∂(stdGaussian (Gin n))) atTop := by
+  obtain ⟨hint, he⟩ := integral_resS (n := n) d i0 hv
+  have h1 : ENNReal.ofReal (2 * v * gapOf d i0)
+      = ∫⁻ g : Gin n, ENNReal.ofReal (2 * resS d i0 (hermOf v g)) ∂(stdGaussian (Gin n)) := by
+    rw [← ofReal_integral_eq_lintegral_ofReal (hint.const_mul 2)
+      (ae_of_all _ fun g => mul_nonneg zero_le_two (resS_nonneg _ _ _)), integral_const_mul, he,
+      mul_assoc]
+  have h2 : ∀ g : Gin n, liminf (fun k : ℕ => ENNReal.ofReal
+      (2 * resS d i0 (hermOf v g) / (1 + tk k ^ 2 * resN d i0 (hermOf v g)))) atTop
+      = ENNReal.ofReal (2 * resS d i0 (hermOf v g)) := by
+    intro g
+    have hN := resN_nonneg d i0 (hermOf v g)
+    have hc : Continuous fun t : ℝ =>
+        2 * resS d i0 (hermOf v g) / (1 + t ^ 2 * resN d i0 (hermOf v g)) := by
+      refine Continuous.div (by fun_prop) (by fun_prop) fun t => ?_
+      have : 0 < 1 + t ^ 2 * resN d i0 (hermOf v g) := by positivity
+      exact this.ne'
+    have ht := (hc.tendsto 0).comp tendsto_tk
+    have e0 : 2 * resS d i0 (hermOf v g) / (1 + (0 : ℝ) ^ 2 * resN d i0 (hermOf v g))
+        = 2 * resS d i0 (hermOf v g) := by simp
+    rw [e0] at ht
+    exact ((ENNReal.continuous_ofReal.tendsto _).comp ht).liminf_eq
+  rw [h1]
+  calc ∫⁻ g : Gin n, ENNReal.ofReal (2 * resS d i0 (hermOf v g)) ∂(stdGaussian (Gin n))
+      = ∫⁻ g : Gin n, liminf (fun k : ℕ => ENNReal.ofReal
+          (2 * resS d i0 (hermOf v g) / (1 + tk k ^ 2 * resN d i0 (hermOf v g)))) atTop
+          ∂(stdGaussian (Gin n)) := lintegral_congr fun g => (h2 g).symm
+    _ ≤ _ := lintegral_liminf_le fun k => ENNReal.measurable_ofReal.comp
+        (((measurable_resS v d i0).const_mul 2).div
+          (((measurable_resN v d i0).const_mul _).const_add 1))
+
+end Direction
+
+/-! ## The expected resolvent sum -/
+
+section Main
+
+set_option backward.isDefEq.respectTransparency false
+
+variable {n : ℕ} [NeZero n] (v : ℝ)
+
+/-- The resolvent sum at the top eigenvalue: `Σ 1 / (λ₁ - λ_i)` over the eigenvalues strictly
+below the top one. -/
+def gapSum (x : Gin n) : ℝ :=
+  ∑ i, if eig v x i < lamTop v x then (lamTop v x - eig v x i)⁻¹ else 0
+
+/-- Fatou's lemma in `g`, at a fixed matrix. -/
+theorem ofReal_gapSum_le_liminf {v : ℝ} (hv : 0 ≤ v) (x : Gin n) :
+    ENNReal.ofReal (2 * v * gapSum v x)
+      ≤ liminf (fun k : ℕ => ∫⁻ g : Gin n, ENNReal.ofReal (secDiff v (tk k) x g / tk k ^ 2)
+          ∂(stdGaussian (Gin n))) atTop := by
+  obtain ⟨i0, hmax⟩ := Finite.exists_max (eig v x)
+  have hgap : gapSum v x = gapOf (eig v x) i0 := by
+    unfold gapSum gapOf
+    rw [lamTop_eq_eig v x hmax]
+  rw [hgap]
+  refine (ofReal_gapOf_le_liminf (eig v x) i0 hv).trans
+    (liminf_le_liminf (Eventually.of_forall fun k => ?_))
+  have hmeas : Measurable fun g : Gin n => ENNReal.ofReal
+      (2 * resS (eig v x) i0 (hermOf v g) / (1 + tk k ^ 2 * resN (eig v x) i0 (hermOf v g))) :=
+    ENNReal.measurable_ofReal.comp
+      (((measurable_resS v (eig v x) i0).const_mul 2).div
+        (((measurable_resN v (eig v x) i0).const_mul _).const_add 1))
+  have hmap := lintegral_map (μ := stdGaussian (Gin n)) hmeas
+    (conjL (star (eigU v x))).continuous.measurable
+  rw [stdGaussian_map] at hmap
+  show ∫⁻ g : Gin n, ENNReal.ofReal
+      (2 * resS (eig v x) i0 (hermOf v g) / (1 + tk k ^ 2 * resN (eig v x) i0 (hermOf v g)))
+      ∂(stdGaussian (Gin n)) ≤ _
+  rw [hmap]
+  refine lintegral_mono fun g => ENNReal.ofReal_le_ofReal ?_
+  have h := secDiff_lower v x g (tk k) hmax
+  have hN := resN_nonneg (eig v x) i0 (hermOf v (conjL (star (eigU v x)) g))
+  have ht := tk_pos k
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  calc 2 * resS (eig v x) i0 (hermOf v (conjL (star (eigU v x)) g)) * tk k ^ 2
+      = 2 * tk k ^ 2 * resS (eig v x) i0 (hermOf v (conjL (star (eigU v x)) g)) := by ring
+    _ ≤ _ := h
+
+theorem integral_lamTop_nonneg : 0 ≤ ∫ x, lamTop v x ∂(stdGaussian (Gin n)) := by
+  obtain ⟨_, he⟩ := integral_secDiff (n := n) v 1
+  have h0 : 0 ≤ ∫ p : Gin n × Gin n, secDiff v 1 p.1 p.2
+      ∂((stdGaussian (Gin n)).prod (stdGaussian (Gin n))) :=
+    integral_nonneg fun p => secDiff_nonneg v 1 p.1 p.2
+  rw [he] at h0
+  have h1 : (1 : ℝ) < Real.sqrt (1 + 1 ^ 2) := by
+    rw [Real.lt_sqrt (by norm_num)]
+    norm_num
+  exact nonneg_of_mul_nonneg_right h0 (by linarith)
+
+theorem lintegral_secDiff_le {t : ℝ} (ht : 0 < t) :
+    ∫⁻ x : Gin n, ∫⁻ g : Gin n, ENNReal.ofReal (secDiff v t x g / t ^ 2)
+        ∂(stdGaussian (Gin n)) ∂(stdGaussian (Gin n))
+      ≤ ENNReal.ofReal (∫ x, lamTop v x ∂(stdGaussian (Gin n))) := by
+  obtain ⟨hint, he⟩ := integral_secDiff (n := n) v t
+  have hm := integral_lamTop_nonneg (n := n) v
+  have hmeas : Measurable fun p : Gin n × Gin n =>
+      ENNReal.ofReal (secDiff v t p.1 p.2 / t ^ 2) :=
+    ENNReal.measurable_ofReal.comp ((continuous_secDiff v t).measurable.div_const _)
+  rw [← lintegral_prod _ hmeas.aemeasurable,
+    ← ofReal_integral_eq_lintegral_ofReal (hint.div_const _)
+      (ae_of_all _ fun p => div_nonneg (secDiff_nonneg v t p.1 p.2) (by positivity))]
+  refine ENNReal.ofReal_le_ofReal ?_
+  rw [integral_div, he, div_le_iff₀ (by positivity)]
+  have hr : Real.sqrt (1 + t ^ 2) ≤ 1 + t ^ 2 / 2 := by
+    rw [Real.sqrt_le_iff]
+    constructor
+    · positivity
+    · nlinarith [sq_nonneg (t ^ 2)]
+  nlinarith [hr, hm, sq_nonneg t]
+
+/-- **The expected resolvent sum.** For the Gaussian Hermitian matrix with entry variance `v`,
+`2 v E Σ 1 / (λ₁ - λ_i) ≤ E λ₁`, the sum over the eigenvalues strictly below `λ₁`. With
+`v = 1 / b` this is the inequality `E Σ 1 / (λ₁ - λ_i) ≤ (b / 2) E λ₁` of Appendix B. -/
+theorem lintegral_gapSum_le {v : ℝ} (hv : 0 ≤ v) :
+    ∫⁻ x : Gin n, ENNReal.ofReal (2 * v * gapSum v x) ∂(stdGaussian (Gin n))
+      ≤ ENNReal.ofReal (∫ x, lamTop v x ∂(stdGaussian (Gin n))) := by
+  have hmeas : ∀ k : ℕ, Measurable fun x : Gin n =>
+      ∫⁻ g : Gin n, ENNReal.ofReal (secDiff v (tk k) x g / tk k ^ 2) ∂(stdGaussian (Gin n)) := by
+    intro k
+    have h0 : Measurable fun p : Gin n × Gin n =>
+        ENNReal.ofReal (secDiff v (tk k) p.1 p.2 / tk k ^ 2) :=
+      ENNReal.measurable_ofReal.comp ((continuous_secDiff v (tk k)).measurable.div_const _)
+    exact h0.lintegral_prod_right'
+  calc ∫⁻ x : Gin n, ENNReal.ofReal (2 * v * gapSum v x) ∂(stdGaussian (Gin n))
+      ≤ ∫⁻ x : Gin n, liminf (fun k : ℕ => ∫⁻ g : Gin n,
+          ENNReal.ofReal (secDiff v (tk k) x g / tk k ^ 2) ∂(stdGaussian (Gin n))) atTop
+          ∂(stdGaussian (Gin n)) := lintegral_mono fun x => ofReal_gapSum_le_liminf hv x
+    _ ≤ liminf (fun k : ℕ => ∫⁻ x : Gin n, ∫⁻ g : Gin n,
+          ENNReal.ofReal (secDiff v (tk k) x g / tk k ^ 2) ∂(stdGaussian (Gin n))
+          ∂(stdGaussian (Gin n))) atTop := lintegral_liminf_le hmeas
+    _ ≤ ENNReal.ofReal (∫ x, lamTop v x ∂(stdGaussian (Gin n))) := by
+        refine (liminf_le_liminf (Eventually.of_forall fun k =>
+          lintegral_secDiff_le v (tk_pos k))).trans ?_
+        simp
+
+end Main
+
 end
 
 end GaussHerm
