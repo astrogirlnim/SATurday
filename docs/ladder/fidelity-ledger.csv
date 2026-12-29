@@ -1,0 +1,61 @@
+artifact,kind,source,judge,verdict,commit,date,evidence,note
+SATurday.ProofComplexity.RL.Braun.bphp_dag_exponential,headline,Braun arXiv:2609.23015,prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 2,self-account; not independent
+SATurday.ProofComplexity.RL.Braun.bphp_dag_exponential,headline,Braun arXiv:2609.23015,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.RL.Braun.bphp_dag_superpolynomial,headline,Braun arXiv:2609.23015,prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 2,self-account; not independent
+SATurday.ProofComplexity.RL.Braun.bphp_dag_superpolynomial,headline,Braun arXiv:2609.23015,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.reslin_tseitin_size,headline,Part-Tzameret arXiv:1806.09383 Cor 46 (one-hot variant),prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 3,self-account; not independent
+SATurday.ProofComplexity.reslin_tseitin_size,headline,Part-Tzameret arXiv:1806.09383 Cor 46 (one-hot variant),fidelity-reviewer-v1,not-run,,,,existential sizes
+SATurday.ProofComplexity.reslin_tseitin_dag_size,headline,Khaniki ECCC TR20-034 Cor 3.2 (one-hot variant),prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 4,self-account; not independent
+SATurday.ProofComplexity.reslin_tseitin_dag_size,headline,Khaniki ECCC TR20-034 Cor 3.2 (one-hot variant),fidelity-reviewer-v1,not-run,,,,existential sizes
+Pang.tseitin_dag_exp,headline,Pang arXiv:2610.00837 Thm 1.1 and 7.2(b),prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 6,self-account; not independent
+Pang.tseitin_dag_exp,headline,Pang arXiv:2610.00837 Thm 1.1 and 7.2(b),fidelity-reviewer-v1,not-run,,,,composite q goes beyond source
+SATurday.ProofComplexity.TseitinPC.tseitin_bool_degree_Fp,headline,Alekhnovich-Razborov Thm 4.4 style (one-hot variant),prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 1;3,self-account; not independent
+SATurday.ProofComplexity.TseitinPC.tseitin_bool_degree_Fp,headline,Alekhnovich-Razborov Thm 4.4 style (one-hot variant),fidelity-reviewer-v1,not-run,,,,existential sizes
+SATurday.ProofComplexity.TseitinEdge.ggw_tseitin_pc_degree,headline,Alekhnovich-Razborov Thm 4.4 / Cor 4.5,prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 5,self-account; not independent
+SATurday.ProofComplexity.TseitinEdge.ggw_tseitin_pc_degree,headline,Alekhnovich-Razborov Thm 4.4 / Cor 4.5,fidelity-reviewer-v1,not-run,,,,constant not verified
+SATurday.ProofComplexity.TseitinEdge.ggw_tseitin_reslin_size,headline,Part-Tzameret arXiv:1806.09383 Cor 46,prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 5,self-account; not independent
+SATurday.ProofComplexity.TseitinEdge.ggw_tseitin_reslin_size,headline,Part-Tzameret arXiv:1806.09383 Cor 46,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.Green.green_immune,headline,Green 2000 via Beck-Li arXiv:1304.0713,prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 5,self-account; not independent
+SATurday.ProofComplexity.Green.green_immune,headline,Green 2000 via Beck-Li arXiv:1304.0713,fidelity-reviewer-v1,not-run,,,,
+C1.c1_main,headline,none (project calculus),prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 7,self-account; not independent
+C1.c1_main,headline,none (project calculus),fidelity-reviewer-v1,not-run,,,,bespoke calculus; no literature claim
+SATurday.ProofComplexity.RLF.pang_to_rldag,headline,Pang arXiv:2610.00837 system definition,prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 16,self-account; not independent
+SATurday.ProofComplexity.RLF.pang_to_rldag,headline,Pang arXiv:2610.00837 system definition,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.RLF.rldag_to_pang,headline,Pang arXiv:2610.00837 system definition,prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 16,self-account; not independent
+SATurday.ProofComplexity.RLF.rldag_to_pang,headline,Pang arXiv:2610.00837 system definition,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.RLF.dagRefutes_to_rldag2,headline,Res(xor) / Res(lin F_2) simulation,prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 16,self-account; not independent
+SATurday.ProofComplexity.RLF.dagRefutes_to_rldag2,headline,Res(xor) / Res(lin F_2) simulation,fidelity-reviewer-v1,not-run,,,,
+FModPang.pang_to_frefutes,headline,standard simulation into AC0[p] Frege,prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 17,self-account; not independent
+FModPang.pang_to_frefutes,headline,standard simulation into AC0[p] Frege,fidelity-reviewer-v1,not-run,,,,
+FModTseitin.tseitin_frefutes,headline,folklore upper bound (positive control),prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 17,self-account; not independent
+FModTseitin.tseitin_frefutes,headline,folklore upper bound (positive control),fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.FModElim.ac0pFregeLBLegacy_iff,headline,shows the pre-repair pin was a known bound,prover-dossier,described,4710717,,docs/ladder/statement-fidelity-dossier.md sec 17,self-account; not independent
+SATurday.ProofComplexity.FModElim.ac0pFregeLBLegacy_iff,headline,shows the pre-repair pin was a known bound,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.Conneryd.conneryd_criterion,headline,Conneryd arXiv:2610.40397 Thm 3.1,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.ConnerydSim.conneryd_depth2,headline,Conneryd arXiv:2610.40397 depth-2 bound,fidelity-reviewer-v1,not-run,,,,refutations restricted to the CNF variables
+SATurday.ProofComplexity.ConnerydSim.conneryd_depth2_crit,headline,Conneryd arXiv:2610.40397 depth-2 bound,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.RL.Braun.bphp_dag_exponential,headline,,outside-referee-1,objections-answered,07e79ef,2026-10-15,docs/reports/response-to-referee.md,read the dossier; not the Lean
+SATurday.ProofComplexity.reslin_tseitin_size,headline,,outside-referee-1,objections-answered,07e79ef,2026-10-15,docs/reports/response-to-referee.md,read the dossier; not the Lean
+SATurday.ProofComplexity.reslin_tseitin_dag_size,headline,,outside-referee-1,objections-answered,07e79ef,2026-10-15,docs/reports/response-to-referee.md,read the dossier; not the Lean
+Pang.tseitin_dag_exp,headline,,outside-referee-1,objections-answered,07e79ef,2026-10-15,docs/reports/response-to-referee.md,read the dossier; not the Lean
+SATurday.ProofComplexity.TseitinPC.tseitin_bool_degree_Fp,headline,,outside-referee-1,objections-answered,07e79ef,2026-10-15,docs/reports/response-to-referee.md,read the dossier; not the Lean
+C1.c1_main,headline,,outside-referee-1,objections-answered,07e79ef,2026-10-15,docs/reports/response-to-referee.md,read the dossier; not the Lean
+SATurday.ProofComplexity.RL.Braun.bphp_dag_exponential,headline,,outside-referee-2,objections-answered,9182799,2026-11-19,docs/reports/response-to-expert-review-2026-11-19.md,report recommends major revisions; read the proposal; not the Lean; no second round
+SATurday.ProofComplexity.reslin_tseitin_size,headline,,outside-referee-2,objections-answered,9182799,2026-11-19,docs/reports/response-to-expert-review-2026-11-19.md,report recommends major revisions; read the proposal; not the Lean; no second round
+SATurday.ProofComplexity.reslin_tseitin_dag_size,headline,,outside-referee-2,objections-answered,9182799,2026-11-19,docs/reports/response-to-expert-review-2026-11-19.md,report recommends major revisions; read the proposal; not the Lean; no second round
+Pang.tseitin_dag_exp,headline,,outside-referee-2,objections-answered,9182799,2026-11-19,docs/reports/response-to-expert-review-2026-11-19.md,report recommends major revisions; read the proposal; not the Lean; no second round
+C1.c1_main,headline,,outside-referee-2,objections-answered,9182799,2026-11-19,docs/reports/response-to-expert-review-2026-11-19.md,report recommends major revisions; read the proposal; not the Lean; no second round
+SATurday.ProofComplexity.AC0pFregeFrontier.r4_target,pin,AC0[p] Frege lower bound (open),fidelity-reviewer-v1,PASS,6bee96e,2026-12-29,docs/ladder/fidelity-calibration.md (control run),screen only
+FDegFrontier.log2_degree_target,pin,project route target,fidelity-reviewer-v1,not-run,,,,
+FBridgeFrontier.depth1_tseitin_target,pin,project route target,fidelity-reviewer-v1,not-run,,,,
+BKZFrontier.swphp_tseitin_degree_target,pin,project route target (BKZ),fidelity-reviewer-v1,not-run,,,,
+BKZRetractFrontier.rwphp_tseitin_degree_target,pin,project route target (BKZ); route judged closed,fidelity-reviewer-v1,not-run,,,,
+ConnerydFrontier.random_kcnf_crit,pin,Conneryd arXiv:2610.40397 Prop 3.3,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.CuttingPlanesFrontier.monoReal_clique_lb,pin,monotone real circuits and clique,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.TseitinFrontier.exists_cubic_hasExpansion_family,pin,cubic expander family,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.TseitinFrontier.exists_tseitin_expander_hard_family,pin,Tseitin expander hardness,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.CSExpansionFrontier.boundaryCovered_of_eraseMinimal,pin,Chvatal-Szemeredi expansion line,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.CSExpansionFrontier.cs_expansion_width_lower_bound,pin,Chvatal-Szemeredi expansion line,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.CSExpansionFrontier.exists_cs_expanding_3cnf,pin,Chvatal-Szemeredi expansion line,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.CSExpansionFrontier.exists_cs_clause_expanding_3cnf_cluster23,pin,Chvatal-Szemeredi expansion line,fidelity-reviewer-v1,not-run,,,,
+SATurday.ProofComplexity.CSExpansionFrontier.exists_spreads_matchable_unsat_random3CNF,pin,Chvatal-Szemeredi expansion line,fidelity-reviewer-v1,not-run,,,,
