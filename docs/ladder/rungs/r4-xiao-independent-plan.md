@@ -5,7 +5,8 @@ arXiv 2612.22450 v1 (14 Dec 2026). The paper is on arXiv under CC BY 4.0. His Le
 licence, so nothing in it may be reused. This plan is for a proof written from the paper and the
 published literature only.
 
-Planning only: no Lean was written and no build was run in this session.
+The planning session wrote no Lean and ran no build. Implementation started on 2026-12-29;
+progress and the session count are in Section 10.
 
 Target, unchanged and not edited by this work:
 
@@ -428,3 +429,80 @@ Parts A and B.
 - I did not look for a published full proof of a polynomial lower bound on the top GUE gap that is
   shorter than Appendix B. A literature scan for one is cheap and should precede C6.
 - Explicit constants and the threshold `b_0` were not worked out.
+
+## 10. Progress log
+
+Session count for C6 (stop rule: 6): **1 of 6 used.**
+
+### C6 session 1 (2026-12-29): step 1 of 5.2, the tridiagonal marginals
+
+Clean-room record for this session. Read: this plan; the TeX source of v1 of the paper from arXiv
+(`gap.tex` in full, a `grep` of `potentials.tex` for the normalization of the matrix); Mathlib at
+our pin (the Gaussian, characteristic function, `PiLp`, unitary group and trace files);
+`docs/ladder/judiciary.md` and the gate scripts. Not read or opened: his repository, any
+`Xiao*.lean` file, the branches `r4/xiao-port` and `backup/xiao-port-replay`, the worktree
+`SATurday-wt/xiao-port`, and the port plan (no section of it). No literature beyond the paper was
+needed; the Householder reflection is textbook material and is credited in the file header.
+
+Lean written (four files, about 1,060 lines, no `sorry`, no new pin, no lock change):
+
+| file | content |
+|---|---|
+| `GaussHermStd.lean` | three facts about Mathlib's `stdGaussian`: image under a coisometry (`stdGaussian_map_of_rightInverse`), orthogonal splitting into an independent sum (`stdGaussian_map_add`), and the Householder principle `stdGaussian_map_randomIsometry` (an isometry of a block, chosen measurably from data that does not see the block, keeps the block standard Gaussian) |
+| `GaussHermModel.lean` | the model: `Gin n` is `ℂ^(n×n)` with the Frobenius norm as a real inner product space, `hermOf v x = (√v/2)(X + Xᴴ)`, `gaussHerm n v` its law under the standard Gaussian; almost surely Hermitian; unitary conjugation is an isometry of `Gin n` (`conjL`), hence `gaussHerm_map_conj` (unitary invariance) |
+| `GaussHermTridiag.lean` | one step: `gaussHerm_map_stepMat` (after conjugating the lower right block by a unitary chosen from the first column, the block has law `gaussHerm n v` again); `gaussHerm_map_corner` (corner entry is `N(0, v)`); `gaussHerm_map_l2_colTail` (norm of the first column is `√(v/2) ‖g‖`, `g` standard Gaussian in `ℂ^n`); the entries `tdDiag`, `tdOff` of the tridiagonal form by recursion, and their marginal laws `map_tdDiag`, `map_tdOff` |
+| `GaussHermHouseholder.lean` | the complex Householder matrix `hhMat`, unitary, entries measurable in the vector (`householder : UChoice n`), and `hhMat_mulVec`: it maps `c` to `‖c‖ e₀` |
+
+Choices that differ from the paper, all recorded in the file headers:
+
+- The model is the Hermitian part of a matrix of independent complex Gaussians, not independent
+  entries on and above the diagonal. The law is the same, and unitary invariance becomes one line
+  from Mathlib's `stdGaussian_map`. That the entries have the paper's description (independent
+  `N(0, v)` on the diagonal and complex Gaussians above it) is not proved and is not needed for C6;
+  C4 needs only invariance under entrywise phases, which is again an isometry of `Gin n`.
+- Only the marginal law of each tridiagonal entry is proved, as planned in 5.2 step 1. No
+  independence between steps is used.
+- The laws hold for every measurable choice of unitary at each step (`UChoice`); Householder is
+  one instance.
+- Mathlib has no measurable structure on `Matrix`; we use the product one as a scoped instance in
+  the namespace `GaussHerm`.
+
+What is left of step 1 (none of it is measure theory of the kind that was the risk):
+
+1. Tails: `P(|N(0, v)| > s)` (Mathlib has the Gaussian moment generating function) and
+   `P(|‖g‖/√2 - √m| > t) ≤ 2 exp(-t²)` for `g` standard Gaussian in `ℂ^m` (Chernoff, from the
+   Gaussian integral; not in Mathlib).
+2. Deterministic: for Hermitian `A` the product of the block unitaries `diag(1, hhMat c)`
+   conjugates `A` to the real symmetric tridiagonal matrix with entries `tdDiag`, `tdOff`
+   (`hhMat_mulVec` is the key fact), so the two have the same eigenvalues.
+3. Deterministic: a tridiagonal matrix within `η/3` entrywise of `J` is within `η` in operator
+   norm, and the sorted eigenvalues move by at most the operator norm (Weyl; not in Mathlib, to be
+   proved from the Courant-Fischer principle or from the Rayleigh quotient for `λ_1` and a
+   deflation for `λ_2`; only `λ_1`, `λ_2` and the resolvent sum are used downstream).
+4. Assemble (couple) with a union bound over the `2b - 1` entries.
+
+Doubts and findings about the paper's sketch so far:
+
+- No error found in the tridiagonalization paragraph. The step law, the law of the corner and the
+  law of the column norm are now machine checked.
+- The threshold is astronomically large. The union bound needs
+  `2b exp(-b^0.04 / 9)` to be small, and for the `E λ_1` estimate below `b^(-1.96)`; that holds
+  only from about `b ≥ e^230`. The theorem is asymptotic, so this is not an error, but explicit
+  constants will be of that size and the "for large `b`" bookkeeping must be symbolic.
+- Weyl's inequality is a real cost that Section 4 did not list separately (it sits inside the
+  line count of C6).
+- The literature scan asked for in Section 9 (a shorter published proof of a polynomial lower
+  bound on the top gap) was not done in this session and is still open.
+
+Gate and merge: see the commit log of `r4/xiao-indep`; the gate was run on the merged tree before
+the merge into local `main`. Nothing was pushed. The new declarations are not in
+`accepted_declarations.txt` (they are intermediate lemmas, not certified results); the gate's
+sorry check and project-axiom check cover them, and `#print axioms` on the main theorems was run
+by hand.
+
+Budget. Step 1's risky part (the laws) took one session instead of the two or three feared. The
+remaining parts of step 1 are about two sessions, steps 2 and 3 about two, step 4 two to three,
+step 5 half. That is 7 to 9 sessions for C6 in total, inside the 6 to 9 of Section 4. For the stop
+rule (steps 1 and 4 proved after 6 sessions) the order should change: do the tails next, then go
+straight to step 4 (the second-difference inequality) in sessions 2 to 4, and leave the
+deterministic parts 2 and 3 above and Hermite (step 3 of 5.2) for after, since they carry no risk.

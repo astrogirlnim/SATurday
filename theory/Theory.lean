@@ -148,6 +148,10 @@ import Theory.ProofComplexity.ConnerydSim
 import Theory.ProofComplexity.ConnerydParams
 import Theory.ProofComplexity.ConnerydMain
 import Theory.ProofComplexity.ConnerydFrontier
+import Theory.ProofComplexity.GaussHermStd
+import Theory.ProofComplexity.GaussHermModel
+import Theory.ProofComplexity.GaussHermTridiag
+import Theory.ProofComplexity.GaussHermHouseholder
 
 /-!
 # SATurday Theory Library
