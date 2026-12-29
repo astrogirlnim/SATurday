@@ -7,7 +7,7 @@ import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 /-!
 # Clause compression and binary semantic cover (R4 Phase 2.1, layer 4b)
 
-Credit. Port, with our own proofs, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `AffineClauseCompression.lean` (`affine_clause_basis_compression`,
 `affine_clause_registry_compression`) and `BinarySemanticAffineCover.lean`
 (`binary_semantic_affine_cover`, `ParityDerivation`, `binary_semantic_three_steps`,

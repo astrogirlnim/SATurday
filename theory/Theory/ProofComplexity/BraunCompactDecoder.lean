@@ -6,7 +6,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Compact bit decoder (R4 Phase 2.1, layer 5b)
 
-Credit. Port, with our own proofs, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `CompactBitDecoder.lean` (`BitLabel`, `bitLabelEquiv`, `decoderInput`, `compactDecoder`,
 `decoderInput_degree`, `compactDecoder_left_inverse`, `compactDecoder_injective`,
 `compactDecoder_degree`): the explicit affine bit to unary decoder on `m` rows and `2^ℓ` labels,

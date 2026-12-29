@@ -5,7 +5,7 @@ import Theory.ProofComplexity.BraunClauseCover
 /-!
 # Semantic weakening at PC degree (R4 Phase 2.1, layer 4d)
 
-Credit. Port, with our own proofs, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `AffineClauseWeakening.lean` (`PCClause.weaken_span`, `PCClause.tautology_span`,
 `registry_semantic_weakening`, `registry_tautology`): semantic weakening in the fixed affine
 registry preserves `max K (4h)`; clauses with no falsifying point are derived at degree `2h+1`.

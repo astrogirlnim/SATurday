@@ -6,7 +6,7 @@ import Mathlib.Data.Fintype.EquivFin
 /-!
 # Affine maps on finite coordinate types, and coordinate completion (R4 Phase 2.1, layer 1b)
 
-Credit. Port, with our own proofs, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `FiniteAffinePolynomial.lean` (`finiteAffinePolynomial_eval`, `_degree`, `_injective`, `_fin`),
 `FiniteAffineSpan.lean` (`finite_affine_vanishing_coefficients`, `finite_affine_unit_coefficients`),
 `FiniteAffineCoordinates.lean` (`finite_affine_coordinate_completion`) and

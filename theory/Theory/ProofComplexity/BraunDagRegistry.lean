@@ -7,7 +7,7 @@ import Mathlib.Data.Fintype.Prod
 /-!
 # Affine DAG registry (R4 Phase 2.1, layer 4e)
 
-Credit. Port, with our own proofs, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `AffineDAGRegistry.lean` (`AffineDAGStep`, `AffineDAG`, `affine_dag_registry`,
 `registry_variable_count`, `registry_inventory_bound`). A finite topologically indexed dag with
 initial / semantic weakening / complementary resolution / binary semantic rules is compressed

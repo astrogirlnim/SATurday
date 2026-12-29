@@ -9,7 +9,7 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Bit pigeonhole initial clause bridge (R4 Phase 2.1, layer 5c)
 
-Credit. Port, with our own proofs, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `BitPHPInitialBridge.lean` (`compactPairClause`, `compact_clause_entails_CNF`,
 `registry_compact_initial`, `usual_CNF_zero_iff`, `compact_pair_zero_iff`): the compact pair
 clause `⋁_t (x_{i,t} + x_{i',t})` semantically entails each usual bit PHP axiom, and its value in

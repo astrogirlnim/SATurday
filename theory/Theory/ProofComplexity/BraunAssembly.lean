@@ -9,7 +9,7 @@ import Theory.ProofComplexity.BraunDag
 /-!
 # Assembly: unconditional bit PHP lower bound for dag like `Res(⊕)` (R4 Phase 2.1, layer 8b)
 
-Credit. Port, with our own proofs where they differ, of K. Braun, bit pigeonhole lower bound for dag
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun, bit pigeonhole lower bound for dag
 like resolution over parities (arXiv 2609.23015), author's Lean development:
 `AffineFamilyExclusion.lean` (`affine_family_exclusion_of_square`, `affine_family_exclusion`,
 `affine_family_polylog_exclusion`), `BitPHPClauseTransfer.lean` (`registry_system_eq_ensFamily`),
@@ -18,8 +18,8 @@ like resolution over parities (arXiv 2609.23015), author's Lean development:
 
 Differences from the source. (1) His `AffineDAG` is `Type` valued; ours (`RL.Braun.PDag`) is `Prop`
 valued, which is equivalent for these statements (`pdag_to_affineDAG`). (2) The filling hypothesis
-`hfill` of layer 6 is discharged by `matchingMomentFilling` (our proof of the chessboard filling
-lemma, `BraunChessboardFilling`), so nothing here is conditional.
+`hfill` of layer 6 is discharged by `matchingMomentFilling` (our port of the source's chessboard
+filling lemma and proof, `BraunChessboardFilling`), so nothing here is conditional.
 
 Main results.
 * `BraunPC.bitPHP_exponential`: for `l >= 32`, every affine dag refutation of the usual bit PHP CNF

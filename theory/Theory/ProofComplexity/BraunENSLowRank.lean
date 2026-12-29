@@ -6,7 +6,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 /-!
 # Scalar cleanup and low rank ENS specialization (R4 Phase 2.1, layer 3b)
 
-Credit. Port, with our own proofs, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `FreshENSScalarCleanup.lean` (`freshENS_scalar_cleanup`, `freshENS_zero_cleanup`,
 `freshENS_unit_cleanup`, `freshENS_unitSpan_cleanup`: degree preserving ordinary PC deletion of
 zero and binary unit span fresh blocks) and `LowRankENS.lean` (`lowBinCoefficients_degree`,

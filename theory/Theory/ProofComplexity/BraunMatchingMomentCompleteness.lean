@@ -5,7 +5,7 @@ import Mathlib.LinearAlgebra.LinearPMap
 /-!
 # Matching moment completeness (R4 Phase 2.1, layer 6b)
 
-Credit. Port, with our own proofs where they differ, of K. Braun (arXiv 2609.23015, author's Lean
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean
 development) `MatchingMomentCompleteness.lean` (`audit:matching-moment-completeness`): a functional
 annihilates the ordinary Nullstellensatz space of the functional unary base at degree `B` iff it
 annihilates the matching base and its squarefree moments satisfy the missing row marginal equations;
