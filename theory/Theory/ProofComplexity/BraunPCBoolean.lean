@@ -1,3 +1,4 @@
+-- Derived from K. Braun's Noemesis, Copyright (c) 2026 Kamil Braun, MIT License. See THIRD_PARTY_NOTICES.md.
 import Theory.ProofComplexity.BraunPC
 import Mathlib.Tactic.Ring
 import Mathlib.FieldTheory.Finite.Polynomial

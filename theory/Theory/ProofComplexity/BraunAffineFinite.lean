@@ -1,3 +1,4 @@
+-- Derived from K. Braun's Noemesis, Copyright (c) 2026 Kamil Braun, MIT License. See THIRD_PARTY_NOTICES.md.
 import Theory.ProofComplexity.BraunAffineForm
 import Mathlib.LinearAlgebra.AffineSpace.AffineEquiv
 import Mathlib.Data.Fintype.EquivFin
