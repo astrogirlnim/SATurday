@@ -403,6 +403,36 @@ theorem topEig_second_diff_diag (hK : K.IsHermitian) (t : ℝ) :
   rw [← he, ← hu] at h3
   nlinarith [h1, h2, h3]
 
+/-! ## The second difference at a diagonal matrix with a repeated top entry -/
+
+theorem bil_single_single (i : Fin n) :
+    bil K (Pi.single i 1) (Pi.single i 1) = (K i i).re := by
+  unfold bil
+  rw [mulVec_single_one, ← Pi.single_star, star_one, single_one_dotProduct]
+  rfl
+
+/-- If the entry `d i0` is repeated at `i1`, the second difference is at least linear in `t`:
+this is how a double top eigenvalue shows up. -/
+theorem topEig_second_diff_degenerate {i1 : Fin n} (h : d i1 = d i0) (t : ℝ) :
+    t * |(K i0 i0).re - (K i1 i1).re|
+      ≤ topEig (rdiag d + (t : ℂ) • K) + topEig (rdiag d - (t : ℂ) • K) - 2 * d i0 := by
+  have hb : ∀ (i : Fin n) (s : ℝ), d i + s * (K i i).re ≤ topEig (rdiag d + (s : ℂ) • K) := by
+    intro i s
+    have h1 := bil_le_topEig (rdiag d + (s : ℂ) • K) (nsq_single i)
+    rw [bil_add_mat, bil_smul_mat, bil_single_single, bil_single_single] at h1
+    simpa [rdiag] using h1
+  have hm : ∀ i : Fin n, d i - t * (K i i).re ≤ topEig (rdiag d - (t : ℂ) • K) := by
+    intro i
+    have h1 := hb i (-t)
+    have e1 : (((-t : ℝ) : ℂ)) = -(t : ℂ) := by push_cast; rfl
+    rw [e1, neg_smul, ← sub_eq_add_neg] at h1
+    linarith
+  rcases abs_cases ((K i0 i0).re - (K i1 i1).re) with ⟨h1, _⟩ | ⟨h1, _⟩
+  · rw [h1]
+    nlinarith [hb i0 t, hm i1]
+  · rw [h1]
+    nlinarith [hb i1 t, hm i0]
+
 end
 
 end GaussHerm

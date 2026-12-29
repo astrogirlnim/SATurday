@@ -30,6 +30,11 @@ integration by parts.
 The sum `gapSum` runs over the eigenvalues strictly below the top one, so the statement does not
 assume that the top eigenvalue is simple.
 
+The same second differences show that the top eigenvalue is almost surely simple
+(`ae_top_simple`): at a matrix with a repeated top eigenvalue the second difference is at least
+linear in `t` (`topEig_second_diff_degenerate`), so the rescaled second differences blow up there,
+while their expectation stays bounded.
+
 LOG: R4 independent AC0[p]-Frege proof, component C6 (spectral gap), step 4, session 2
 -/
 
@@ -615,6 +620,146 @@ theorem lintegral_gapSum_le {v : ℝ} (hv : 0 ≤ v) :
         refine (liminf_le_liminf (Eventually.of_forall fun k =>
           lintegral_secDiff_le v (tk_pos k))).trans ?_
         simp
+
+/-! ## The top eigenvalue is almost surely simple -/
+
+/-- The difference of the real parts of two diagonal entries. -/
+def diagDiff (i j : Fin n) (g : Gin n) : ℝ := (hermOf v g i i).re - (hermOf v g j j).re
+
+omit [NeZero n] in
+theorem measurable_diagDiff (i j : Fin n) : Measurable (diagDiff v i j) :=
+  (Complex.measurable_re.comp (measurable_hermOf_apply v i i)).sub
+    (Complex.measurable_re.comp (measurable_hermOf_apply v j j))
+
+omit [NeZero n] in
+theorem diagDiff_eq (i j : Fin n) (g : Gin n) :
+    diagDiff v i j g = Real.sqrt v
+      * ⟪(EuclideanSpace.single (i, i) 1 - EuclideanSpace.single (j, j) 1 : Gin n), g⟫ := by
+  unfold diagDiff
+  rw [inner_sub_left, inner_single_gin, inner_single_gin, hermOf_apply, hermOf_apply]
+  simp
+  ring
+
+omit [NeZero n] in
+/-- The mean absolute difference of two diagonal entries is not zero. -/
+theorem lintegral_abs_diagDiff_ne_zero {v : ℝ} (hv : 0 < v) {i j : Fin n} (hij : i ≠ j) :
+    ∫⁻ g : Gin n, ENNReal.ofReal |diagDiff v i j g| ∂(stdGaussian (Gin n)) ≠ 0 := by
+  intro h0
+  have hm : Measurable fun g : Gin n => ENNReal.ofReal |diagDiff v i j g| :=
+    ENNReal.measurable_ofReal.comp (measurable_diagDiff v i j).abs
+  rw [lintegral_eq_zero_iff hm] at h0
+  set a : Gin n := EuclideanSpace.single (i, i) 1 - EuclideanSpace.single (j, j) 1 with ha
+  have hji : j ≠ i := Ne.symm hij
+  have hn : ‖a‖ ^ 2 = 2 := by
+    rw [← real_inner_self_eq_norm_sq, ha, inner_sub_left, inner_single_gin, inner_single_gin]
+    simp [hij, hji]
+    norm_num
+  obtain ⟨_, he⟩ := integral_inner_sq a
+  have hsv : 0 < Real.sqrt v := Real.sqrt_pos.2 hv
+  have hz : (fun g : Gin n => ⟪a, g⟫ ^ 2) =ᵐ[stdGaussian (Gin n)] fun _ => (0 : ℝ) := by
+    filter_upwards [h0] with g hg
+    have h1 : |diagDiff v i j g| ≤ 0 := ENNReal.ofReal_eq_zero.1 hg
+    have h2 : diagDiff v i j g = 0 := abs_eq_zero.1 (le_antisymm h1 (abs_nonneg _))
+    rw [diagDiff_eq] at h2
+    have h3 : ⟪a, g⟫ = 0 := by
+      rcases mul_eq_zero.1 h2 with h | h
+      · exact absurd h hsv.ne'
+      · exact h
+    show ⟪a, g⟫ ^ 2 = 0
+    rw [h3]
+    norm_num
+  rw [integral_congr_ae hz, integral_zero, hn] at he
+  norm_num at he
+
+/-- At a matrix whose top eigenvalue is repeated, the rescaled second differences blow up. -/
+theorem liminf_secDiff_eq_top {v : ℝ} (hv : 0 < v) (x : Gin n) {i0 i1 : Fin n} (hne : i0 ≠ i1)
+    (hmax : ∀ i, eig v x i ≤ eig v x i0) (heq : eig v x i1 = eig v x i0) :
+    liminf (fun k : ℕ => ∫⁻ g : Gin n, ENNReal.ofReal (secDiff v (tk k) x g / tk k ^ 2)
+        ∂(stdGaussian (Gin n))) atTop = ⊤ := by
+  set c : ℝ≥0∞ := ∫⁻ g : Gin n, ENNReal.ofReal |diagDiff v i0 i1 g| ∂(stdGaussian (Gin n))
+    with hc
+  have hc0 : c ≠ 0 := lintegral_abs_diagDiff_ne_zero hv hne
+  have hmeas : Measurable fun g : Gin n => ENNReal.ofReal |diagDiff v i0 i1 g| :=
+    ENNReal.measurable_ofReal.comp (measurable_diagDiff v i0 i1).abs
+  have hmap := lintegral_map (μ := stdGaussian (Gin n)) hmeas
+    (conjL (star (eigU v x))).continuous.measurable
+  rw [stdGaussian_map] at hmap
+  have hlow : ∀ k : ℕ, ENNReal.ofReal ((tk k)⁻¹) * c
+      ≤ ∫⁻ g : Gin n, ENNReal.ofReal (secDiff v (tk k) x g / tk k ^ 2)
+          ∂(stdGaussian (Gin n)) := by
+    intro k
+    have ht := tk_pos k
+    have hm2 : Measurable fun g : Gin n =>
+        ENNReal.ofReal |diagDiff v i0 i1 (conjL (star (eigU v x)) g)| :=
+      hmeas.comp (conjL (star (eigU v x))).continuous.measurable
+    rw [hc, hmap, ← lintegral_const_mul _ hm2]
+    refine lintegral_mono fun g => ?_
+    rw [← ENNReal.ofReal_mul (inv_nonneg.2 ht.le)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have h := topEig_second_diff_degenerate (eig v x) i0
+      (hermOf v (conjL (star (eigU v x)) g)) heq (tk k)
+    have hs : secDiff v (tk k) x g
+        = topEig (rdiag (eig v x) + (tk k : ℂ) • hermOf v (conjL (star (eigU v x)) g))
+          + topEig (rdiag (eig v x) - (tk k : ℂ) • hermOf v (conjL (star (eigU v x)) g))
+          - 2 * eig v x i0 := by
+      unfold secDiff
+      rw [lamTop_add_smul_eq, lamTop_sub_smul_eq, lamTop_eq_eig v x hmax]
+    rw [← hs] at h
+    rw [le_div_iff₀ (by positivity)]
+    calc (tk k)⁻¹ * |diagDiff v i0 i1 (conjL (star (eigU v x)) g)| * tk k ^ 2
+        = tk k * |diagDiff v i0 i1 (conjL (star (eigU v x)) g)| := by
+          field_simp
+      _ ≤ secDiff v (tk k) x g := h
+  have htend : Tendsto (fun k : ℕ => ENNReal.ofReal ((tk k)⁻¹) * c) atTop (𝓝 ⊤) := by
+    have h1 : Tendsto (fun k : ℕ => (tk k)⁻¹) atTop atTop := by
+      have e : (fun k : ℕ => (tk k)⁻¹) = fun k : ℕ => (k : ℝ) + 1 := by
+        funext k
+        simp [tk]
+      rw [e]
+      exact tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
+    have h2 := ENNReal.tendsto_ofReal_atTop.comp h1
+    have h3 : Tendsto (fun k : ℕ => ENNReal.ofReal ((tk k)⁻¹) * c) atTop (𝓝 (⊤ * c)) :=
+      ENNReal.Tendsto.mul_const h2 (Or.inl ENNReal.top_ne_zero)
+    rwa [ENNReal.top_mul hc0] at h3
+  refine top_le_iff.1 ?_
+  calc (⊤ : ℝ≥0∞) = liminf (fun k : ℕ => ENNReal.ofReal ((tk k)⁻¹) * c) atTop :=
+        htend.liminf_eq.symm
+    _ ≤ _ := liminf_le_liminf (Eventually.of_forall hlow)
+
+/-- **The top eigenvalue of the Gaussian Hermitian matrix is almost surely simple.** -/
+theorem ae_top_simple {v : ℝ} (hv : 0 < v) :
+    ∀ᵐ x : Gin n ∂(stdGaussian (Gin n)),
+      ∀ i j, eig v x i = lamTop v x → eig v x j = lamTop v x → i = j := by
+  have hmeas : ∀ k : ℕ, Measurable fun x : Gin n =>
+      ∫⁻ g : Gin n, ENNReal.ofReal (secDiff v (tk k) x g / tk k ^ 2) ∂(stdGaussian (Gin n)) := by
+    intro k
+    have h0 : Measurable fun p : Gin n × Gin n =>
+        ENNReal.ofReal (secDiff v (tk k) p.1 p.2 / tk k ^ 2) :=
+      ENNReal.measurable_ofReal.comp ((continuous_secDiff v (tk k)).measurable.div_const _)
+    exact h0.lintegral_prod_right'
+  have hL : Measurable fun x : Gin n => liminf (fun k : ℕ => ∫⁻ g : Gin n,
+      ENNReal.ofReal (secDiff v (tk k) x g / tk k ^ 2) ∂(stdGaussian (Gin n))) atTop :=
+    Measurable.liminf hmeas
+  have hfin : ∫⁻ x : Gin n, liminf (fun k : ℕ => ∫⁻ g : Gin n,
+      ENNReal.ofReal (secDiff v (tk k) x g / tk k ^ 2) ∂(stdGaussian (Gin n))) atTop
+      ∂(stdGaussian (Gin n)) ≠ ⊤ := by
+    refine ne_top_of_le_ne_top ENNReal.ofReal_ne_top
+      (b := ENNReal.ofReal (∫ x, lamTop v x ∂(stdGaussian (Gin n)))) ?_
+    refine (lintegral_liminf_le hmeas).trans ?_
+    refine (liminf_le_liminf (Eventually.of_forall fun k =>
+      lintegral_secDiff_le v (tk_pos k))).trans ?_
+    simp
+  filter_upwards [ae_lt_top hL hfin] with x hx i j hi hj
+  by_contra hij
+  obtain ⟨i0, hmax⟩ := Finite.exists_max (eig v x)
+  have htop := lamTop_eq_eig v x hmax
+  have hmaxi : ∀ l, eig v x l ≤ eig v x i := by
+    intro l
+    rw [hi, htop]
+    exact hmax l
+  have h := liminf_secDiff_eq_top hv x hij hmaxi (by rw [hi, hj])
+  rw [h] at hx
+  exact lt_irrefl _ hx
 
 end Main
 
