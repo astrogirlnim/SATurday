@@ -432,10 +432,11 @@ Parts A and B.
 
 ## 10. Progress log
 
-Session count for C6 (stop rule: 6): **2 of 6 used.** After session 2 both items named in the stop
+Session count for C6 (stop rule: 6): **3 of 6 used.** After session 2 both items named in the stop
 rule are proved: the tridiagonal marginals with their tail bounds (step 1) and the
-second-difference inequality (step 4). C6 as a whole is not finished; what is left is listed at the
-end of the session 2 record.
+second-difference inequality (step 4). After session 3 all of step 1 is proved, assembled into one
+statement (`gaussHerm_lam_near`). C6 as a whole is not finished; what is left is listed at the end
+of the session 3 record.
 
 ### C6 session 1 (2026-12-29): step 1 of 5.2, the tridiagonal marginals
 
@@ -626,3 +627,101 @@ proved within 6 sessions) is met at session 2. All of C6 within 6 sessions is po
 likely; 7 or 8 is the honest number. The odds for "C6 lands within 9 sessions" in Section 8 move
 from 60% to about 85%; the remaining risk is the exponent bookkeeping in step 3 and the size of
 Weyl's inequality, not measure theory.
+
+### C6 session 3 (2026-12-29): the rest of step 1 (Householder, Weyl, union bound)
+
+Clean-room record for this session. Read: this plan (Sections 5.2 and 10), `docs/ladder/judiciary.md`,
+the gate script, the seven `GaussHerm` files of sessions 1 and 2, and Mathlib at our pin
+(`Analysis/Matrix/Spectrum`, the rank-nullity lemmas in `LinearAlgebra/FiniteDimensional/Lemmas`,
+`Fin` intervals, the Borel structure on products). The paper was not opened; the session worked
+from Section 5.2 of this plan. Not read or opened: his repository, any `Xiao*.lean` file, the
+branches `r4/xiao-port` and `backup/xiao-port-replay`, the worktree `SATurday-wt/xiao-port`,
+`/Volumes/SSK Drive/xiao-build`. No web search. Weyl's inequality and Schur's test are textbook
+material and are credited in the file header.
+
+Lean written (three files, about 940 lines, no `sorry`, no new pin, no lock change). The main
+theorems depend on `propext`, `Classical.choice`, `Quot.sound` only (`#print axioms`, by hand).
+
+| file | lines | content |
+|---|---|---|
+| `GaussHermTridiagMat.lean` | 208 | bordered matrices; `tdMat Ws n A`, the tridiagonal form, and `tdU Ws n A`, the product of the block unitaries `diag(1, W)`; `tdU_mem_unitaryGroup`; `tdU_conj`: for Hermitian `A`, `tdU * A * star tdU = tdMat`, for every family of unitaries that sends its vector to `‖c‖ e₀` (`SendsToE0`; `householder_sendsToE0`); `tdMat_apply`: the entries of `tdMat` are `tdDiag` on the diagonal, `tdOff` next to it and zero elsewhere |
+| `GaussHermWeyl.lean` | 465 | `lam A k`, the `k`-th largest eigenvalue of the Hermitian part of `A`, a total function of the matrix; `le_add_of_card_lt`, the dimension count; `lam_le_lam_add`, `abs_lam_sub_le` (Weyl for every sorted eigenvalue); `lam_conj` (unitary invariance); `topEig_eq_lam`; `continuous_lam`, `measurable_lam`, `measurable_topEig`; Schur's test `abs_bil_le_of_row_col`; `abs_lam_sub_le_of_tridiag` (a tridiagonal difference with entries at most `δ` moves every eigenvalue by at most `3δ`); `abs_lam_le_of_row_col` |
+| `GaussHermSpectrum.lean` | 268 | `lam_tdMat` (the tridiagonal form has the same sorted eigenvalues); `jMat n v`, the deterministic comparison matrix with `√v √m` next to the diagonal; `abs_lam_jMat_le` (`≤ 2 √v √n`, so `‖J‖ ≤ 2` at `v = 1/n`); `measureReal_badSet_le` (the union bound); `gaussHerm_lam_near`; `lintegral_gapSumM_le` and `ae_lam_lt_topEig` (step 4 on the law `gaussHerm n v`) |
+
+The statements that later steps will use:
+
+```
+theorem gaussHerm_lam_near (n : ℕ) {v s t δ : ℝ} (hv : 0 < v) (hs : 0 ≤ s) (ht : 0 ≤ t)
+    (hsδ : s ≤ δ) (htδ : √v * t ≤ δ) :
+    (gaussHerm n v).real {A | ∃ k : Fin n, 3 * δ < |lam A k - lam (jMat n v) k|}
+      ≤ 2 * n * exp (-s ^ 2 / (2 * v)) + 2 * ((n - 1 : ℕ) : ℝ) * exp (-t ^ 2)
+
+theorem lintegral_gapSumM_le (hv : 0 ≤ v) :
+    ∫⁻ A, ENNReal.ofReal (2 * v * gapSumM A) ∂(gaussHerm n v)
+      ≤ ENNReal.ofReal (∫ A, topEig A ∂(gaussHerm n v))
+
+theorem ae_lam_lt_topEig (hv : 0 < v) :
+    ∀ᵐ A ∂(gaussHerm n v), ∀ k : Fin n, k ≠ 0 → lam A k < topEig A
+```
+
+with `gapSumM A = Σ_k 1 / (topEig A - lam A k)` over the sorted eigenvalues strictly below the
+top, and `topEig A = lam A 0`. With `v = 1/b`, `s = δ = b^(-0.48)/3` and `t = √b δ` the first is
+step 1 of 5.2 in full: all eigenvalues are within `η = b^(-0.48)` of those of `J`, off an event of
+probability at most `2b exp(-b^0.04/18) + 2b exp(-b^0.04/9)`.
+
+How the proofs go, and where they differ from what the plan expected.
+
+- Weyl's inequality did not need the Courant-Fischer principle. One dimension count does it: if
+  `A = U diag(d) Uᴴ`, `B = U' diag(d') U'ᴴ`, the form of `A` is at most the form of `B` plus `ε`,
+  and the indices with `a ≤ d i` and those with `d' i ≤ b` number more than `n` in total, then
+  there is a nonzero vector supported on both index sets in the two eigenbases, and it gives
+  `a ≤ b + ε`. Taking `a` and `b` to be the `k`-th sorted eigenvalues gives Weyl for every `k` at
+  once, and the same lemma with a unitary change of variable gives unitary invariance of the
+  sorted eigenvalues. So the session 2 worry about "the size of Weyl" is gone: about 150 lines.
+- Mathlib's `IsHermitian.eigenvalues` on the index type `Fin n` is not sorted in any provable
+  way: it is `eigenvalues₀` (sorted, indexed by `Fin (card (Fin n))`) composed with an equivalence
+  obtained by choice. `lam` uses `eigenvalues₀` directly, and `exists_perm` relates the two by a
+  permutation, which is enough to move sums and counts across.
+- `lam` and `topEig` are defined for every square matrix (through the Hermitian part), so they
+  are continuous functions on the matrix space and measurable for the product structure. This is
+  what lets step 4 be restated on `gaussHerm n v`, and what step 5 needs for Markov.
+- The Householder result is stated for any family of unitaries with `W c · c = ‖c‖ e₀`; the
+  induction keeps the first basis vector fixed because every later unitary is block diagonal.
+- The comparison matrix is not constant along the off-diagonal: its entries are `√(m/b)` for
+  `m = b-1, …, 1`. This agrees with step 3 of 5.2 (its characteristic polynomials are rescaled
+  Hermite polynomials).
+
+What is left of C6 after session 3.
+
+1. Step 2: `λ₁(J) > 3/2` (a block test vector; `‖J‖ ≤ 2` is done), and `E λ₁ ≤ 2 + O(η)`, which
+   needs a crude bound for `λ₁` off the good event (`|lamTop v x| ≤ C ‖x‖`, proved in session 2,
+   and Cauchy-Schwarz) together with `gaussHerm_lam_near`.
+2. Step 3: the characteristic polynomial of `jMat` as a rescaled Hermite polynomial (three-term
+   recurrence against Mathlib's `hermite`), the differential equation, the bound
+   `m(2 + 2η) ≥ 1 - O(√η)` for `m = p'/(b p)`, and from it and Weyl the bulk sum
+   `Σ_{k ≥ 2} 1 / (λ₁ - λ_k) ≥ b - O(b^0.76)` on the good event (indices from `0`). This needs
+   the link between `lam (jMat n v)` and the roots of the characteristic polynomial; Mathlib has
+   `IsHermitian.charpoly_eq` and `roots_charpoly_eq_eigenvalues₀`.
+3. Step 5: subtract, Markov, and the final statement of C6 in the form Lemma 5.1 uses, with the
+   symbolic "for all large `b`".
+
+Doubts and findings about the paper's sketch after session 3.
+
+- No error found in step 1. It is now machine checked end to end, with constant `3` in the
+  row-sum bound (the paper's `η/3` per entry).
+- The astronomically large threshold noted in session 1 stands: the bound in
+  `gaussHerm_lam_near` is small only when `b^0.04` is large.
+- Step 3 is still untouched, and it is the one place with tight exponents.
+
+Gate and merge: see the commit log of `r4/xiao-indep`. Local `main` was merged into the branch
+first (a fast-forward), the gate was run on the branch, and again on `main` after the merge.
+Nothing was pushed. As before the new declarations are not in `accepted_declarations.txt`.
+
+Budget, honestly. Session 3 did items 1 to 3 of the session 2 list (estimated at two sessions)
+and the `‖J‖ ≤ 2` half of item 4. What remains is item 1 above (half a session to one), step 3
+(two sessions, possibly three: polynomial identities and a differential equation in Lean are slow
+even when the mathematics is settled, and the exponent bookkeeping has not been tried), and step 5
+(half to one). That is 3 to 5 more sessions, 6 to 8 in total for C6; 7 is the honest single
+number. Finishing all of C6 inside the 6 sessions of the stop rule would need step 3 to go as
+smoothly as Weyl did, which I would put at one in three. "C6 lands within 9 sessions" stays at
+about 85%.
