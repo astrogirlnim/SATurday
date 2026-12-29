@@ -16,8 +16,8 @@ Rules:
 
 - `described` and `not-run` are not verdicts. `objections-answered` means the team answered; the referee has
   not agreed that the answer is enough.
-- A verdict becomes `void` when the statement or a definition under it changes. Until the statement lock
-  exists this is checked by hand (`git log <commit>.. -- <files>`).
+- A verdict becomes `void` when the statement or a definition under it changes. The statement lock
+  reports such a change; verdicts older than the lock are checked by hand (`git log <commit>.. -- <files>`).
 - Add a row when a judge rules; do not overwrite an older one.
 - Kernel and axiom results are not recorded here. The gate recomputes them on each run.
 
