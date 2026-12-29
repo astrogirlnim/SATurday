@@ -128,18 +128,28 @@ Changing at most `L` edge labels changes `h` only in at most `L` rows and column
 rule that reads offsets `r` off `h`, commutes with the offset action, and for most `h` survives
 arbitrary changes to `L` rows and columns. The rule:
 
-1. Fix a Hermitian matrix `Z` and let `A(h)_ij = Z_ij ζ^(h_ij)`, `ζ = e^(2πi/q)`. The offset action
-   is conjugation by a diagonal unitary.
+1. Fix a Hermitian matrix `Z` and let `A(h)_ij = Z_ij ζ^(h_ij)` for `i < j`, `A(h)_ii = Z_ii`,
+   `A(h)_ji = conj A(h)_ij`, with `ζ = e^(2πi/q)`. The offset action `h_ij ↦ h_ij + r_i - r_j`
+   is conjugation of `A(h)` by the diagonal unitary `D_r = diag(ζ^(r_i))`. The map `Z ↦ A(h)`
+   itself, for a general `h`, is an entrywise twist and not a conjugation (it is a conjugation
+   exactly when `h_ij = r_i - r_j`); see step 4 and the session 5 record in Section 10.
 2. Take a unit vector `w` maximizing `min over |J| ≤ L of w_J̄^* A w_J̄` (the quadratic form after
-   the adversary deletes `L` coordinates). If `A` has top eigenvalue at least 1, norm at most 4, a
-   gap `λ_1 - λ_2 ≥ b^(-3/4)` and a top eigenvector `v` with `‖v‖_∞ ≤ b^(-1/2) log b`, then every
-   maximizer for every matrix that differs from `A` in at most `L` rows and columns is within
-   `b^(-1/10)` of `v`, up to phase (Lemma 5.1). Nothing is asked of the changed matrix.
+   the adversary deletes `L` coordinates). If `A` has top eigenvalue at least 1, all eigenvalues
+   at most 4 in absolute value, a gap `λ_1 - λ_2 ≥ γ` and a top eigenvector `v` with
+   `‖v‖_∞^2 ≤ κ`, and `E_0 = 24 L κ < 1`, then every maximizer for every matrix that differs
+   from `A` in at most `L` rows and columns is within `√E_0 + √(2 E_0 (1 + 1/γ))` of `v`, up to
+   phase (Lemma 5.1, stated with a gap parameter; derivation in Section 5.2a). Nothing is asked
+   of the changed matrix. With `κ = (log b)^2 / b`, `L ≤ b^(1/100)` and any `γ ≥ b^(-g)`,
+   `g < 0.79`, this is at most `b^(-1/10)` for all large `b`. The paper's text has
+   `γ = b^(-3/4)`; what C6 proves (`spectral_estimates`) is `γ = b^(-0.77)`, and that is the
+   value this plan uses.
 3. Fix the phase of `w` up to a `q`-th root of unity using a random linear functional of the vector
    `(|w_i| e^(i q arg w_i))_i`, which is blind to the offsets. Then round the phase of each
    coordinate, after an independent random rotation per coordinate, to the nearest `q`-th root of
    unity. This gives the offsets (Lemma 5.2).
-4. For `Z` Gaussian (GUE), each fixed `h` gives a GUE matrix, which has the spectral properties
+4. For `Z` Gaussian (GUE), each fixed `h` gives a GUE matrix (the entries are independent and
+   the law of each off-diagonal entry is invariant under rotation, so the entrywise twist
+   preserves the law; this is not unitary invariance), which has the spectral properties
    in step 2 with high probability. Averaging, some fixed `Z` and some fixed rounding randomness
    work for most labelings at once. Equivariance holds for every labeling because all choices are
    made on one representative of each orbit and transported.
@@ -257,7 +267,8 @@ fixed tie rule, and measure the margin as the gap between the best and second be
 
 The body of the paper gets the gap `b^(-3/4)` from the convergence of the top two GUE eigenvalues
 to the Airy point process (Ramirez, Rider and Virag). Formalizing that theorem is out of reach.
-Appendix B gives a direct argument for the weaker gap `b^(-0.77)`, which is enough for Lemma 5.1.
+Appendix B gives a direct argument for the weaker gap `b^(-0.77)`, which is enough for Lemma 5.1
+(the paper says so in one sentence; the derivation is in Section 5.2a below).
 His code does not follow Appendix B, so nobody has machine checked this argument. Its steps:
 
 1. Tridiagonal form. The eigenvalues of the Gaussian matrix are those of a random tridiagonal
@@ -308,6 +319,70 @@ Risks in Appendix B, plainly:
   semicircle law (Pastur and Shcherbina, or Anderson, Guionnet and Zeitouni). The paper says his
   code uses integration by parts for resolvents, so if we ever take this route it must be written
   from a textbook, in this file, first.
+
+### 5.2a Does the gap `b^(-0.77)` suffice for Lemma 5.1? Yes (session 5 check)
+
+Checked against the proof of Lemma 5.1 in the paper (Section 5.3, "Stability under changes of
+rows and columns") and the last sentence of Appendix B. The proof never uses the number `3/4`
+except in its last line, so we state the lemma with a gap parameter.
+
+Hypotheses on `A` (Hermitian, `b × b`), all supplied by C6 and C5:
+(H1) `λ_1 ≥ 1`; (H2) `|λ_k| ≤ 4` for all `k`, used as `λ_1 ≤ 4` and `|u^* A u| ≤ 4 ‖u‖^2`
+(Lean: `abs_bil_le_of_abs_lam`); (H3) `λ_1 - λ_2 ≥ γ > 0`; (H4) a unit top eigenvector `v` with
+`|v_i|^2 ≤ κ` for all `i`. Let `A'` agree with `A` off the rows and columns in `I`, `|I| ≤ L`,
+and put `E_0 = 24 L κ`. Assume `E_0 < 1`.
+
+1. The loss bound (the fine one). For `K` with `|K| ≤ 2L` write `v = v_K̄ + v_K`. Because `v` is
+   an eigenvector, `A v = λ_1 v`, the cross term is exact:
+   `v_K̄^* A v_K̄ = λ_1 - 2 λ_1 ‖v_K‖^2 + v_K^* A v_K ≥ λ_1 - (2·4 + 4) ‖v_K‖^2 ≥ λ_1 - 12·2Lκ
+   = λ_1 - E_0`. The loss is of order `‖v_K‖^2`, not `‖v_K‖`.
+2. The test vector is `u = v_Ī / ‖v_Ī‖` (the top eigenvector with the changed coordinates
+   deleted). For any `J`, `|J| ≤ L`, the vector `u_J̄` is supported off `I`, where `A'` and `A`
+   have the same form, so `u_J̄^* A' u_J̄ = v_K̄^* A v_K̄ / ‖v_Ī‖^2` with `K = I ∪ J`. By 1 the
+   numerator is at least `λ_1 - E_0 > 0`, and `‖v_Ī‖ ≤ 1`, so the max-min value of `A'` is at
+   least `λ_1 - E_0`.
+3. Let `w` be a maximizer for `A'` and `x = w_Ī`. Taking `J = I` in the minimum, and using that
+   `x` is supported off `I`: `λ_1 - E_0 ≤ x^* A' x = x^* A x ≤ λ_1 |v^* x|^2
+   + λ_2 (‖x‖^2 - |v^* x|^2)` (Lean: `exists_top_coord`). With `‖x‖^2 = 1 - ‖w_I‖^2` this reads
+   `λ_1 ‖w_I‖^2 + (λ_1 - λ_2)(‖x‖^2 - |v^* x|^2) ≤ E_0`. Both terms are nonnegative, so by (H1)
+   `‖w_I‖^2 ≤ E_0` and by (H3) `‖x‖^2 - |v^* x|^2 ≤ E_0 / γ`. Adding,
+   `1 - |v^* x|^2 ≤ E_0 (1 + 1/γ)`.
+4. Choose the phase of `w` so that `v^* x ≥ 0`. Then `‖x - v‖^2 = ‖x‖^2 + 1 - 2 v^* x
+   ≤ 2 (1 - |v^* x|) ≤ 2 (1 - |v^* x|^2)`, and
+   **`‖w - v‖ ≤ ‖w_I‖ + ‖x - v‖ ≤ √E_0 + √(2 E_0 (1 + 1/γ))`.**
+   For `γ ≤ 1` this gives `‖w - v‖^2 ≤ 10 E_0 / γ`.
+
+Numbers. With `κ = (log b)^2 / b` (C5) and `L ≤ b^(0.01)`: `E_0 ≤ 24 b^(-0.99) (log b)^2`.
+With `γ = b^(-g)`: `‖w - v‖^2 ≤ 240 b^(g - 0.99) (log b)^2`. The target is `b^(-1/5)`, so the
+condition is **`240 (log b)^2 ≤ b^(0.79 - g)`**.
+
+- `g = 0.77` (C6, `spectral_estimates`): `‖w - v‖^2 ≤ 240 b^(-0.22) (log b)^2`, the paper's
+  `O(b^(-0.22) (log b)^2)`. The condition is `240 (log b)^2 ≤ b^(0.02)`. It holds for all large
+  `b` and only for large `b`: with the natural logarithm it needs about `log b ≥ 970`. So
+  **0.77 suffices**, asymptotically, which is all the pin asks (`∃ N, ∀ n ≥ N`), and the
+  threshold joins the other astronomically large thresholds of C6 and C3.
+- `g = 3/4` (the paper's text): the condition is `240 (log b)^2 ≤ b^(0.04)`, about
+  `log b ≥ 450`. Also asymptotic only. The paper's exponent buys nothing we need.
+- Any `g < 0.79` works; `g ≥ 0.79` does not, for this `L` and this target distance.
+
+What does not work: a crude loss bound. If step 1 is replaced by Cauchy-Schwarz on the cross
+term, `|v^* A v - v_K̄^* A v_K̄| ≤ 2 ‖A‖ ‖v_K‖ + ...`, the loss is of order
+`√(L κ) = b^(-0.495) log b` and `E_0 / γ` grows like `b^(0.275)`; that fails for `0.77` and for
+`3/4` alike. So C2 must be proved with the test vector of step 2 and the exact cross term of
+step 1. A reviewer's rough estimate (loss about `L (log b)^2 / b`, distance about
+`b^(-0.11) log b`) agrees with the fine bound.
+
+What C2 must therefore be stated as: Lemma 5.1 with the parameters `L`, `κ`, `γ` and the
+conclusion in bold above, under (H1) to (H4) and `24 L κ < 1`, with no exponents in it. The
+exponents enter once, in the assembly (C7 or D), through the single inequality
+`√E_0 + √(2 E_0 (1 + 1/γ)) ≤ b^(-1/10)` for `b ≥ b_0`. Lemma 5.2 uses only the conclusion
+`‖w - v‖ ≤ b^(-1/10)`.
+
+Could C6 give a better exponent if it were needed? The method bounds `P(gap ≤ γ)` by
+`γ · O(b √η + 1/η + b η)`, and `η` must stay above the size `b^(-1/2)` of the fluctuations of
+the tridiagonal entries, so the bracket cannot go below about `b^(3/4)`: gaps `b^(-g)` for any
+`g > 3/4` should be within reach by taking `η` closer to `b^(-1/2)` (a change of the exponents
+in `GaussHermGapLimit.lean`; estimated, not carried out), and `g ≤ 3/4` is not. It is not needed.
 
 ### 5.3 Delocalization (5.3): a sketch, with a simpler substitute
 
@@ -432,7 +507,8 @@ Parts A and B.
 
 ## 10. Progress log
 
-Session count for C6 (stop rule: 6): **4 of 6 used.** After session 2 both items named in the stop
+Session count for C6 (stop rule: 6): **5 of 6 used** (session 5 was a cleanup session after an
+independent review: no new mathematics in C6, see its record at the end). After session 2 both items named in the stop
 rule are proved: the tridiagonal marginals with their tail bounds (step 1) and the
 second-difference inequality (step 4). After session 3 all of step 1 is proved, assembled into one
 statement (`gaussHerm_lam_near`). After session 4 steps 2, 3 and 5 are proved as well, and the
@@ -836,3 +912,76 @@ I expect zero to one more session, for item 1 above, and it is better spent whil
 is otherwise untouched: C4, C5, C2, C3, C1, C7, Parts A and B and the assembly are all still to
 be written, 20 to 32 sessions by the plan's own count, and C3 (asymptotic, 1,800 to 2,800 lines)
 is now the largest single item.
+
+### C6 session 5 (2026-12-29): cleanup after review (exponent, twist, interface lemmas)
+
+Clean-room record for this session. Read: this plan, the `GaussHerm` files of sessions 1 to 4,
+the gate script, Mathlib at our pin (`stdGaussian`, `PiLp`, `Circle`, `rotation`), and the paper:
+the PDF of arXiv 2612.22450 was downloaded from arxiv.org into a new folder of the session
+scratchpad; this machine has no PDF text tool, so the text was read from the TeX source of v1
+(also from arXiv, already in the scratchpad from the planning session): `potentials.tex`
+(Section 5) and `gap.tex` (Appendix B). Not read or opened: his repository, any `Xiao*.lean`
+file, the branches `r4/xiao-port` and `backup/xiao-port-replay`, the worktree
+`SATurday-wt/xiao-port`, `/Volumes/SSK Drive/xiao-build`. No web search.
+
+An independent review found `spectral_estimates` faithful and raised three items.
+
+1. The exponent. Section 2 stated Lemma 5.1 with the gap `b^(-3/4)` while C6 proves
+   `b^(-0.77)`, and Section 5.2 said `0.77` "is enough" with no derivation. Verdict: **`0.77`
+   suffices.** The paper says so itself (the proposition of Appendix B and its last sentence),
+   and the derivation is now written out in Section 5.2a: with the fine loss bound the distance
+   is at most `√E_0 + √(2 E_0 (1 + 1/γ))`, `E_0 = 24 L κ`, which for `γ = b^(-0.77)` is
+   `O(b^(-0.11) log b)` and below `b^(-1/10)` for all large `b`. Any gap exponent below `0.79`
+   works. A crude loss bound does not work for any of the exponents in play, so C2 has to use
+   the test vector "`v` with the changed coordinates deleted". Section 2 now states Lemma 5.1
+   with a gap parameter `γ`, and C2 is to be stated that way. No Lean was changed for this item
+   except that the two inequalities the derivation takes from the spectrum are now lemmas
+   (`abs_bil_le_of_abs_lam`, `exists_top_coord`).
+2. Twist invariance. Both statements are right, about different maps. The offset action
+   `h_ij ↦ h_ij + r_i - r_j` is conjugation of `A(h)` by `diag(ζ^(r_i))`; this is what the paper
+   and Section 2 say. The map `Z ↦ A(h)` for a general antisymmetric `h` is not a conjugation
+   by a diagonal unitary (that would force `h_ij = r_i - r_j`), which is the reviewer's point;
+   "for fixed `h` this is a GUE matrix" holds because the entries are independent and each
+   off-diagonal entry has a rotation invariant law. Section 2 (steps 1 and 4) now says this in
+   words. In Lean: `gaussHerm_map_twist` (any unit `u` with `u j i = (u i j)⁻¹`),
+   `gaussHerm_map_twist_zpow` (the paper's `ζ^(h_ij)`, `h` antisymmetric over `ℤ`, hence zero on
+   the diagonal), and `twist_coboundary` (the twist by `d_i / d_j` is the conjugation by
+   `diag d`). The proof is one line of mathematics: the twist of `hermOf v x` is `hermOf v` of
+   the entrywise rotated `x`, and entrywise rotation is an isometry of `Gin n`.
+3. Interface lemmas, listed below.
+
+Lean written: one file, `GaussHermInterface.lean`, about 680 lines, no `sorry`, no new pin, no
+lock change, imported in `Theory.lean`. All main statements depend on `propext`,
+`Classical.choice`, `Quot.sound` only (`#print axioms`, by hand).
+
+| lemma | statement |
+|---|---|
+| `bil_eq_sum_ueig` | `wᴴ A w = Σ_i μ_i ‖(Uᴴ w)_i‖²` in the eigenbasis of the Hermitian part |
+| `abs_bil_le_of_abs_lam` | if `|lam A k| ≤ c` for all `k` then `|wᴴ A w| ≤ c ‖w‖²` (two-sided Rayleigh bound) |
+| `abs_bil_le_iSup_abs_lam` | the same with `c = max_k |lam A k|` |
+| `le_bil_of_le_lam` | if `c ≤ lam A k` for all `k` then `c ‖w‖² ≤ wᴴ A w` |
+| `exists_top_coord` | `wᴴ A w ≤ λ₁ |vᴴ w|² + λ₂ (‖w‖² - |vᴴ w|²)`, with `|vᴴ w|` given as a coordinate of `Uᴴ w` |
+| `quadForm_eq_bil`, `norm_quadForm_le` | for Hermitian `A` the complex number `wᴴ A w` is real, and `‖wᴴ A w‖ ≤ c ‖w‖²` |
+| `specGood`, `measurableSet_specGood`, `measurableSet_specBad` | the event of `spectral_estimates` and its complement (in the literal form used there) are measurable |
+| `spectral_estimates_good` | `P(specGood n hn (n^(-0.77))) ≥ 1 - ε` for all large `n` |
+| `twistL`, `twist`, `hermOf_twistL`, `twist_isHermitian`, `gaussHerm_map_twist`, `gaussHerm_map_twist_zpow`, `twist_coboundary` | item 2 |
+| `gaussHerm_map_diag` | each diagonal entry has law `N(0, v)` (`diag_im_eq_zero`: it is real for a Hermitian matrix) |
+| `gaussHerm_map_offDiag`, `integral_norm_sq_offDiag` | each off-diagonal entry is `√(v/2)` times a standard Gaussian of `ℂ`; `E |a_ij|² = v` |
+| `gaussHerm_eq_map_triMat`, `gaussHerm_eq_map_prod` | joint law: `gaussHerm n v` is the law of the Hermitian matrix with diagonal `√v d_i` and upper entries `√(v/2) z_ij`, `(d, z)` standard Gaussian on `ℝ^n × ℂ^(pairs i<j)`; equivalently the image of the product of the two standard Gaussian measures |
+
+On independence. `gaussHerm_eq_map_triMat` is the paper's definition of the matrix (independent
+entries on and above the diagonal): a standard Gaussian vector has independent standard normal
+coordinates in any orthonormal basis (Mathlib, `stdGaussian_eq_map_pi_orthonormalBasis`), and
+`gaussHerm_eq_map_prod` separates the diagonal from the rest. A statement in the form
+`iIndepFun` for the family of entries is not written; nothing downstream is known to need it.
+This closes item 2 of the session 4 list ("the model"), and item 1 as far as it can be closed
+before C2 exists.
+
+What a reviewer may still want: `exists_top_coord` names the top eigenvector only through the
+coordinate `i0` of Mathlib's eigenvector matrix. C2 and C5 will have to agree on one definition
+of "the top eigenvector" (column `i0` of `uvec A`, or any unit vector attaining `topEig`); with
+a gap the two agree up to phase. That choice belongs to the session that writes C2.
+
+Gate and merge: see the commit log of `r4/xiao-indep`. Local `main` was merged into the branch
+first (a fast-forward), the gate was run on the branch, and again on `main` after the merge.
+Nothing was pushed.
