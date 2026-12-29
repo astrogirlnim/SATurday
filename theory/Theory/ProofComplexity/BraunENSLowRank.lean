@@ -1,3 +1,4 @@
+-- Derived from K. Braun's Noemesis, Copyright (c) 2026 Kamil Braun, MIT License. See THIRD_PARTY_NOTICES.md.
 import Theory.ProofComplexity.BraunENS
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Logic.Equiv.Fin.Basic

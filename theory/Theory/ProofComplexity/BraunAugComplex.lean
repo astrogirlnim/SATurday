@@ -1,3 +1,4 @@
+-- Derived from K. Braun's Noemesis, Copyright (c) 2026 Kamil Braun, MIT License. See THIRD_PARTY_NOTICES.md.
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Finset.Preimage
