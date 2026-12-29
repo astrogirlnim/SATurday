@@ -187,6 +187,276 @@ theorem gaussHerm_map_stepMat {n : ℕ} (v : ℝ) (W : UChoice n) :
   rw [Measure.map_map (measurable_stepMat W) (measurable_hermOf v), hfun,
     ← Measure.map_map (measurable_hermOf v) (measurable_step v W), stdGaussian_map_step]
 
+/-! ## The laws of the first diagonal entry and of the first column -/
+
+theorem stdGaussian_real : stdGaussian ℝ = gaussianReal 0 1 := by
+  apply Measure.ext_of_charFun
+  ext t
+  rw [charFun_stdGaussian, charFun_gaussianReal]
+  congr 1
+  rw [Real.norm_eq_abs, ← Complex.ofReal_pow, sq_abs]
+  first
+    | (simp; done)
+    | (simp; ring)
+
+/-- The real part of the corner entry, as a continuous linear functional. -/
+def reCorner (n : ℕ) : Gin (n + 1) →L[ℝ] ℝ :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun x => (x (0, 0)).re
+      map_add' := fun _ _ => by simp
+      map_smul' := fun r x => by
+        show ((r : ℂ) * x (0, 0)).re = r * (x (0, 0)).re
+        simp }
+
+/-- A real number as the corner entry of a matrix that is zero elsewhere. -/
+def cornerEmb (n : ℕ) : ℝ →L[ℝ] Gin (n + 1) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun r => toLp 2 fun p => if p = (0, 0) then (r : ℂ) else 0
+      map_add' := fun a b => by
+        ext p
+        by_cases hp : p = (0, 0) <;> simp [hp]
+      map_smul' := fun a b => by
+        ext p
+        show (if p = (0, 0) then ((a * b : ℝ) : ℂ) else 0)
+          = (a : ℂ) * (if p = (0, 0) then (b : ℂ) else 0)
+        by_cases hp : p = (0, 0) <;> simp [hp] }
+
+theorem stdGaussian_map_reCorner (n : ℕ) :
+    (stdGaussian (Gin (n + 1))).map (reCorner n) = gaussianReal 0 1 := by
+  rw [← stdGaussian_real]
+  refine stdGaussian_map_of_rightInverse (reCorner n) (cornerEmb n) ?_ ?_ ?_
+  · intro r
+    show ((if ((0 : Fin (n + 1)), (0 : Fin (n + 1))) = (0, 0) then (r : ℂ) else 0)).re = r
+    simp
+  · intro x
+    show ‖(x (0, 0)).re‖ ≤ ‖x‖
+    calc ‖(x (0, 0)).re‖ ≤ ‖x (0, 0)‖ := Complex.abs_re_le_norm _
+      _ ≤ ‖x‖ := PiLp.norm_apply_le x (0, 0)
+  · intro r
+    have h2 : ‖cornerEmb n r‖ ^ 2 = ‖r‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      show ∑ p : Fin (n + 1) × Fin (n + 1), ‖(if p = (0, 0) then (r : ℂ) else 0)‖ ^ 2 = ‖r‖ ^ 2
+      rw [Finset.sum_eq_single (0, 0)]
+      · simp
+      · intro p _ hp
+        simp [hp]
+      · simp
+    exact le_of_eq ((sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 h2)
+
+/-- The corner entry of the Gaussian Hermitian matrix is a real Gaussian of variance `v`. -/
+theorem gaussHerm_map_corner (n : ℕ) {v : ℝ} (hv : 0 ≤ v) :
+    (gaussHerm (n + 1) v).map (fun A => (A 0 0).re) = gaussianReal 0 v.toNNReal := by
+  have hm : Measurable fun A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ => (A 0 0).re :=
+    Complex.measurable_re.comp ((measurable_pi_apply 0).comp (measurable_pi_apply 0))
+  have hfun : (fun A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ => (A 0 0).re) ∘ hermOf v
+      = (fun r => Real.sqrt v * r) ∘ reCorner n := by
+    funext x
+    show (hermOf v x 0 0).re = Real.sqrt v * (x (0, 0)).re
+    rw [hermOf_apply]
+    simp
+    ring
+  unfold gaussHerm
+  rw [Measure.map_map hm (measurable_hermOf v), hfun,
+    ← Measure.map_map (measurable_const_mul _) (reCorner n).continuous.measurable,
+    stdGaussian_map_reCorner, gaussianReal_map_const_mul]
+  congr 1
+  · simp
+  · ext
+    simp [Real.sq_sqrt hv, Real.coe_toNNReal _ hv]
+
+/-- `1 / √2`. -/
+def invSqrt2 : ℝ := (Real.sqrt 2)⁻¹
+
+theorem invSqrt2_nonneg : 0 ≤ invSqrt2 := inv_nonneg.2 (Real.sqrt_nonneg _)
+
+theorem invSqrt2_mul_self : invSqrt2 * invSqrt2 = 1 / 2 := by
+  unfold invSqrt2
+  rw [← mul_inv, Real.mul_self_sqrt (by norm_num)]
+  norm_num
+
+theorem invSqrt2_mul_self_complex : (invSqrt2 : ℂ) * (invSqrt2 : ℂ) = 1 / 2 := by
+  rw [← Complex.ofReal_mul, invSqrt2_mul_self]
+  norm_num
+
+theorem norm_invSqrt2_mul_sq (z : ℂ) : ‖(invSqrt2 : ℂ) * z‖ ^ 2 = 1 / 2 * ‖z‖ ^ 2 := by
+  rw [norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs, pow_two invSqrt2,
+    invSqrt2_mul_self]
+
+/-- The first column below the diagonal, symmetrized and scaled to a coisometry. -/
+def colMap (n : ℕ) : Gin (n + 1) →L[ℝ] EuclideanSpace ℂ (Fin n) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun x => toLp 2 fun i => (invSqrt2 : ℂ) * (x (i.succ, 0) + conj (x (0, i.succ)))
+      map_add' := fun x y => by
+        ext i
+        simp
+        ring
+      map_smul' := fun r x => by
+        ext i
+        show (invSqrt2 : ℂ) * ((r : ℂ) * x (i.succ, 0) + conj ((r : ℂ) * x (0, i.succ)))
+          = (r : ℂ) * ((invSqrt2 : ℂ) * (x (i.succ, 0) + conj (x (0, i.succ))))
+        simp
+        ring }
+
+@[simp] theorem colMap_apply {n : ℕ} (x : Gin (n + 1)) (i : Fin n) :
+    colMap n x i = (invSqrt2 : ℂ) * (x (i.succ, 0) + conj (x (0, i.succ))) := rfl
+
+/-- A right inverse of `colMap`. -/
+def colEmb (n : ℕ) : EuclideanSpace ℂ (Fin n) →L[ℝ] Gin (n + 1) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun y => toLp 2 fun p =>
+        Fin.cases (Fin.cases 0 (fun j => (invSqrt2 : ℂ) * conj (y j)) p.2)
+          (fun i => Fin.cases ((invSqrt2 : ℂ) * y i) (fun _ => 0) p.2) p.1
+      map_add' := fun x y => by
+        ext ⟨i, j⟩
+        cases i using Fin.cases <;> cases j using Fin.cases <;> simp [mul_add]
+      map_smul' := fun r x => by
+        ext ⟨i, j⟩
+        refine Fin.cases ?_ (fun i => ?_) i <;> refine Fin.cases ?_ (fun j => ?_) j
+        · show (0 : ℂ) = (r : ℂ) * 0
+          simp
+        · show (invSqrt2 : ℂ) * conj ((r : ℂ) * x j) = (r : ℂ) * ((invSqrt2 : ℂ) * conj (x j))
+          simp
+          ring
+        · show (invSqrt2 : ℂ) * ((r : ℂ) * x i) = (r : ℂ) * ((invSqrt2 : ℂ) * x i)
+          ring
+        · show (0 : ℂ) = (r : ℂ) * 0
+          simp }
+
+@[simp] theorem colEmb_zero_zero {n : ℕ} (y : EuclideanSpace ℂ (Fin n)) :
+    colEmb n y (0, 0) = 0 := rfl
+@[simp] theorem colEmb_zero_succ {n : ℕ} (y : EuclideanSpace ℂ (Fin n)) (j : Fin n) :
+    colEmb n y (0, j.succ) = (invSqrt2 : ℂ) * conj (y j) := rfl
+@[simp] theorem colEmb_succ_zero {n : ℕ} (y : EuclideanSpace ℂ (Fin n)) (i : Fin n) :
+    colEmb n y (i.succ, 0) = (invSqrt2 : ℂ) * y i := rfl
+@[simp] theorem colEmb_succ_succ {n : ℕ} (y : EuclideanSpace ℂ (Fin n)) (i j : Fin n) :
+    colEmb n y (i.succ, j.succ) = 0 := rfl
+
+theorem stdGaussian_map_colMap (n : ℕ) :
+    (stdGaussian (Gin (n + 1))).map (colMap n) = stdGaussian (EuclideanSpace ℂ (Fin n)) := by
+  refine stdGaussian_map_of_rightInverse (colMap n) (colEmb n) ?_ ?_ ?_
+  · intro y
+    ext i
+    rw [colMap_apply, colEmb_succ_zero, colEmb_zero_succ]
+    simp only [map_mul, Complex.conj_ofReal, Complex.conj_conj]
+    linear_combination (2 * y i) * invSqrt2_mul_self_complex
+  · intro x
+    have h2 : ‖colMap n x‖ ^ 2 ≤ ‖x‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, norm_sq_gin_succ]
+      have h1 : ∀ i : Fin n, ‖colMap n x i‖ ^ 2
+          ≤ ‖x (i.succ, 0)‖ ^ 2 + ‖x (0, i.succ)‖ ^ 2 := by
+        intro i
+        rw [colMap_apply, norm_invSqrt2_mul_sq]
+        have ht := norm_add_le (x (i.succ, 0)) (conj (x (0, i.succ)))
+        rw [RCLike.norm_conj] at ht
+        nlinarith [sq_nonneg (‖x (i.succ, 0)‖ - ‖x (0, i.succ)‖), norm_nonneg (x (i.succ, 0)),
+          norm_nonneg (x (0, i.succ)),
+          norm_nonneg (x (i.succ, 0) + conj (x (0, i.succ)))]
+      have h3 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => h1 i
+      rw [Finset.sum_add_distrib] at h3
+      have h4 : 0 ≤ ∑ i : Fin n, ∑ j : Fin n, ‖x (i.succ, j.succ)‖ ^ 2 :=
+        Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => sq_nonneg _
+      nlinarith [sq_nonneg ‖x (0, 0)‖]
+    exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 h2
+  · intro y
+    have h2 : ‖colEmb n y‖ ^ 2 = ‖y‖ ^ 2 := by
+      rw [norm_sq_gin_succ, EuclideanSpace.norm_sq_eq]
+      simp only [colEmb_zero_zero, colEmb_zero_succ, colEmb_succ_zero, colEmb_succ_succ,
+        norm_invSqrt2_mul_sq, RCLike.norm_conj, norm_zero, ← Finset.mul_sum]
+      simp
+      ring
+    exact le_of_eq ((sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 h2)
+
+/-- The Euclidean norm of a vector of `ℂ^n`. -/
+def l2 {n : ℕ} (c : Fin n → ℂ) : ℝ := ‖(toLp 2 c : EuclideanSpace ℂ (Fin n))‖
+
+theorem measurable_l2 {n : ℕ} : Measurable (l2 (n := n)) :=
+  measurable_norm.comp (MeasurableEquiv.toLp 2 (Fin n → ℂ)).measurable
+
+theorem l2_colTail_hermOf {n : ℕ} {v : ℝ} (x : Gin (n + 1)) :
+    l2 (colTail (hermOf v x)) = Real.sqrt v * invSqrt2 * ‖colMap n x‖ := by
+  have h : (toLp 2 (colTail (hermOf v x)) : EuclideanSpace ℂ (Fin n))
+      = ((Real.sqrt v * invSqrt2 : ℝ) : ℂ) • colMap n x := by
+    ext i
+    show hermOf v x i.succ 0 = ((Real.sqrt v * invSqrt2 : ℝ) : ℂ) * colMap n x i
+    rw [hermOf_apply, colMap_apply]
+    push_cast
+    linear_combination (-(Real.sqrt v : ℂ) * (x (i.succ, 0) + conj (x (0, i.succ))))
+      * invSqrt2_mul_self_complex
+  unfold l2
+  rw [h, norm_smul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (mul_nonneg (Real.sqrt_nonneg _) invSqrt2_nonneg)]
+
+/-- The norm of the first column below the diagonal has the law of `√(v/2) ‖g‖` for a standard
+Gaussian vector `g` of `ℂ^n`. -/
+theorem gaussHerm_map_l2_colTail (n : ℕ) (v : ℝ) :
+    (gaussHerm (n + 1) v).map (fun A => l2 (colTail A))
+      = (stdGaussian (EuclideanSpace ℂ (Fin n))).map (fun g => Real.sqrt v * invSqrt2 * ‖g‖) := by
+  have hm : Measurable fun A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ => l2 (colTail A) :=
+    measurable_l2.comp measurable_colTail
+  have hg : Measurable fun g : EuclideanSpace ℂ (Fin n) => Real.sqrt v * invSqrt2 * ‖g‖ :=
+    measurable_norm.const_mul _
+  have hfun : (fun A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ => l2 (colTail A)) ∘ hermOf v
+      = (fun g : EuclideanSpace ℂ (Fin n) => Real.sqrt v * invSqrt2 * ‖g‖) ∘ colMap n :=
+    funext fun x => l2_colTail_hermOf x
+  unfold gaussHerm
+  rw [Measure.map_map hm (measurable_hermOf v), hfun,
+    ← Measure.map_map hg (colMap n).continuous.measurable, stdGaussian_map_colMap]
+
+/-! ## The tridiagonal entries and their marginal laws -/
+
+/-- The `k`-th diagonal entry of the tridiagonal form reached by the steps `Ws`. -/
+def tdDiag (Ws : ∀ n, UChoice n) : (n : ℕ) → Matrix (Fin n) (Fin n) ℂ → ℕ → ℝ
+  | 0, _, _ => 0
+  | _ + 1, A, 0 => (A 0 0).re
+  | n + 1, A, k + 1 => tdDiag Ws n (stepMat (Ws n) A) k
+
+/-- The `k`-th off-diagonal entry of the tridiagonal form reached by the steps `Ws`. -/
+def tdOff (Ws : ∀ n, UChoice n) : (n : ℕ) → Matrix (Fin n) (Fin n) ℂ → ℕ → ℝ
+  | 0, _, _ => 0
+  | _ + 1, A, 0 => l2 (colTail A)
+  | n + 1, A, k + 1 => tdOff Ws n (stepMat (Ws n) A) k
+
+theorem measurable_tdDiag (Ws : ∀ n, UChoice n) :
+    ∀ (n k : ℕ), Measurable fun A => tdDiag Ws n A k
+  | 0, _ => measurable_const
+  | _ + 1, 0 => Complex.measurable_re.comp ((measurable_pi_apply 0).comp (measurable_pi_apply 0))
+  | n + 1, k + 1 => (measurable_tdDiag Ws n k).comp (measurable_stepMat (Ws n))
+
+theorem measurable_tdOff (Ws : ∀ n, UChoice n) :
+    ∀ (n k : ℕ), Measurable fun A => tdOff Ws n A k
+  | 0, _ => measurable_const
+  | _ + 1, 0 => measurable_l2.comp measurable_colTail
+  | n + 1, k + 1 => (measurable_tdOff Ws n k).comp (measurable_stepMat (Ws n))
+
+/-- Every diagonal entry of the tridiagonal form of a Gaussian Hermitian matrix is a real
+Gaussian of variance `v`. -/
+theorem map_tdDiag (Ws : ∀ n, UChoice n) {v : ℝ} (hv : 0 ≤ v) :
+    ∀ (n k : ℕ), k < n →
+      (gaussHerm n v).map (fun A => tdDiag Ws n A k) = gaussianReal 0 v.toNNReal
+  | 0, _, h => absurd h (Nat.not_lt_zero _)
+  | n + 1, 0, _ => gaussHerm_map_corner n hv
+  | n + 1, k + 1, h => by
+    have ih := map_tdDiag Ws hv n k (Nat.lt_of_succ_lt_succ h)
+    rw [← gaussHerm_map_stepMat v (Ws n),
+      Measure.map_map (measurable_tdDiag Ws n k) (measurable_stepMat (Ws n))] at ih
+    exact ih
+
+/-- The off-diagonal entry of the tridiagonal form with `m` rows below it has the law of
+`√(v/2) ‖g‖`, where `g` is a standard Gaussian vector of `ℂ^m`. -/
+theorem map_tdOff (Ws : ∀ n, UChoice n) (v : ℝ) (m : ℕ) :
+    ∀ (n k : ℕ), n = k + 1 + m →
+      (gaussHerm n v).map (fun A => tdOff Ws n A k)
+        = (stdGaussian (EuclideanSpace ℂ (Fin m))).map (fun g => Real.sqrt v * invSqrt2 * ‖g‖)
+  | 0, _, h => by omega
+  | n + 1, 0, h => by
+    obtain rfl : n = m := by omega
+    exact gaussHerm_map_l2_colTail n v
+  | n + 1, k + 1, h => by
+    have ih := map_tdOff Ws v m n k (by omega)
+    rw [← gaussHerm_map_stepMat v (Ws n),
+      Measure.map_map (measurable_tdOff Ws n k) (measurable_stepMat (Ws n))] at ih
+    exact ih
+
 end
 
 end GaussHerm
