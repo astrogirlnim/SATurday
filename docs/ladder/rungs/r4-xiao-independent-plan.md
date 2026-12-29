@@ -432,11 +432,13 @@ Parts A and B.
 
 ## 10. Progress log
 
-Session count for C6 (stop rule: 6): **3 of 6 used.** After session 2 both items named in the stop
+Session count for C6 (stop rule: 6): **4 of 6 used.** After session 2 both items named in the stop
 rule are proved: the tridiagonal marginals with their tail bounds (step 1) and the
 second-difference inequality (step 4). After session 3 all of step 1 is proved, assembled into one
-statement (`gaussHerm_lam_near`). C6 as a whole is not finished; what is left is listed at the end
-of the session 3 record.
+statement (`gaussHerm_lam_near`). After session 4 steps 2, 3 and 5 are proved as well, and the
+five steps are assembled into one statement (`spectral_estimates`): all of Appendix B is machine
+checked, with no open statement. What is still to be done around C6 (interface, review) is listed
+at the end of the session 4 record.
 
 ### C6 session 1 (2026-12-29): step 1 of 5.2, the tridiagonal marginals
 
@@ -725,3 +727,112 @@ even when the mathematics is settled, and the exponent bookkeeping has not been 
 number. Finishing all of C6 inside the 6 sessions of the stop rule would need step 3 to go as
 smoothly as Weyl did, which I would put at one in three. "C6 lands within 9 sessions" stays at
 about 85%.
+
+### C6 session 4 (2026-12-29): steps 2, 3 and 5 (Hermite, the bulk sum, the gap)
+
+Clean-room record for this session. Read: this plan (Sections 2, 4, 5.2 and 10),
+`docs/ladder/judiciary.md`, the gate script, the `GaussHerm` files of sessions 1 to 3, and Mathlib
+at our pin (Laplace expansion of determinants, derivatives of polynomials and of finite products,
+orthonormal bases, Markov's inequality, the limits of `x^n e^(-x)` and of real powers). The paper
+was not opened; the session worked from Section 5.2 of this plan. Not read or opened: his
+repository, any `Xiao*.lean` file, the branches `r4/xiao-port` and `backup/xiao-port-replay`, the
+worktree `SATurday-wt/xiao-port`, `/Volumes/SSK Drive/xiao-build`. No web search. Hermite's
+recurrence and differential equation are textbook material and are credited in the file header.
+
+Lean written (four files, about 1,180 lines, no `sorry`, no new pin, no lock change). The main
+theorems depend on `propext`, `Classical.choice`, `Quot.sound` only (`#print axioms`, by hand, on
+`spectral_estimates`, `gap_prob_le`, `integral_topEig_le`, `gapSumM_ge`, `lam_jMat_zero_gt`,
+`resolvent_identity`, `det_zJ`).
+
+| file | lines | content |
+|---|---|---|
+| `GaussHermCharPoly.lean` | 322 | `hq v k`, the rescaled Hermite polynomials by the recurrence `q_(k+2) = X q_(k+1) - v (k+1) q_k`; `derivative_hq_succ` (`q_(k+1)' = (k+1) q_k`); `hq_ode` (`v q'' - X q' + n q = 0`); `det_zJ` (`det (z - jMat n v) = q_n(z)`, by expanding along the first row and then the first column); `det_sub_eq_prod_lam` (for Hermitian `A`, `det (z - A) = ∏ (z - lam A k)`); `resolvent_identity`: for `z` above all eigenvalues `μ_k` of `jMat n v`, `v (S₁² - S₂) - z S₁ + n = 0` with `S₁ = Σ 1/(z - μ_k)`, `S₂ = Σ 1/(z - μ_k)²` |
+| `GaussHermBulk.lean` | 217 | `lam_jMat_zero_ge` (`λ₁(J) ≥ 2 √v √n - 2 √v`), `lam_jMat_zero_gt` (`λ₁(J) > 3/2` for `v = 1/n`, `n ≥ 17`); `res1_jMat_ge` (`Σ 1/(2 + 2η - μ_k) ≥ n (1 - √(2 (η + 1/(4nη))))`); `gapSumM_ge` (the bulk sum for a matrix within `η` of `J` with a simple top eigenvalue) |
+| `GaussHermGap.lean` | 346 | `integral_norm_sq_stdGaussian` (`E ‖x‖² = dim`); `integral_topEig_le` (`E λ₁ ≤ 2 √v √n + 3δ + (K/2) p + C/(2K)`); `integrable_gapSumM`; `gap_prob_le`, the gap with explicit error terms for every `n ≥ 2` |
+| `GaussHermGapLimit.lean` | 293 | `tendsto_pow_mul_exp_neg_rpow`, `tailP_le`, `gap_bracket_le` (the exponent bookkeeping), and `spectral_estimates` |
+
+The final statements:
+
+```
+theorem gap_prob_le (hn : 2 ≤ n) {δ K γ : ℝ} (hδ : 0 < δ) (hK : 0 < K) (hγ : 0 < γ) :
+    (gaussHerm n (1 / n)).real {A | topEig A - lam A ⟨1, hn⟩ ≤ γ}
+      ≤ γ * (3 / 2 * n * δ + n * √(2 * (3 * δ + 1 / (4 * n * (3 * δ)))) + 1 / (3 * δ)
+          + n * (1 + K / 4) * tailP n δ + n ^ 6 / (2 * K))
+
+theorem spectral_estimates {ε : ℝ} (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ (n : ℕ) (hn : 2 ≤ n), N ≤ n →
+      (gaussHerm n (1 / n)).real {A | ¬(1 ≤ topEig A ∧ (∀ k, |lam A k| ≤ 4)
+        ∧ (n : ℝ) ^ (-0.77 : ℝ) < topEig A - lam A ⟨1, hn⟩)} ≤ ε
+```
+
+Here `tailP n δ = 2n exp(-nδ²/2) + 2(n-1) exp(-nδ²)` is the bound of `gaussHerm_lam_near`,
+`topEig A = lam A 0` and `lam A 1` are the two largest eigenvalues. The second statement is the
+hypothesis named in Section 8 ("for all large `b`, `λ_1 ≥ 1`, `‖A‖ ≤ 4` and
+`λ_1 - λ_2 ≥ b^(-0.77)` with probability at least 0.99"), for every `ε` in place of `0.01`.
+
+How the proofs go, and where they differ from the paper's sketch and from the plan.
+
+- Mathlib's `hermite` is not used. The polynomials are defined by the recurrence with the
+  variance as a parameter, which removes every square root from the algebra; the Appell property
+  and the differential equation are then two short inductions.
+- The differential equation is used only through the two power sums. Differentiating
+  `∏ (z - μ_k)` twice on the half line above the eigenvalues gives `q' = q S₁` and
+  `q'' = q (S₁² - S₂)`, so Hermite's equation becomes `v (S₁² - S₂) - z S₁ + n = 0`. This is the
+  paper's `m² - z m + 1 = -m'/b` with `m = S₁/n`, and `S₂ ≤ S₁ / (z - c)` (for `μ_k ≤ c < z`) is
+  its `0 ≤ -m' ≤ m / (z - 2)`.
+- `λ₁(J) > 3/2` is not proved by a block test vector. Taking `c = λ₁(J)` and `z = c + √v` in the
+  same two facts, with `n + v S₁² ≥ 2 √(vn) S₁`, gives `λ₁(J) ≥ 2 √v √n - 2 √v`, that is
+  `2 - 2/√n` in the paper's normalization. This is stronger than the paper's bound and cost
+  twenty lines once the identity was there.
+- The bulk sum: at `z = 2 + 2η` the identity gives `(n - S₁)² ≤ 2θ n S₁` with
+  `θ = η + 1/(4nη)`, hence `S₁ ≥ n (1 - √(2θ))`. On the good event `λ₁ - λ_k ≤ z - μ_k`, and the
+  two terms `k = 0, 1` cost at most `1/(2η)` each.
+- `E λ₁`: on the good event `λ₁ ≤ 2 √v √n + 3δ`; off it, `|λ₁| ≤ K/2 + λ₁²/(2K)` and
+  `E λ₁² ≤ lamC² E ‖x‖²`, a crude polynomial bound that the exponentially small probability
+  absorbs. The parameter `K` replaces Cauchy-Schwarz.
+- Step 5 is done with real integrals. The resolvent sum is integrable because its lower
+  integral is finite (step 4); the term of the second eigenvalue plus the bulk bound on the good
+  event is at most the whole sum almost surely (simplicity of `λ₁` from session 2); Markov.
+- The exponents: with `η = 3δ = n^(-0.48)`, `K = n^7`, `γ = n^(-0.77)` the bracket is at most
+  `(0.5 + 1.6 + 1 + 0.5 + 0.4) n^0.76 = 4 n^0.76` once `4 n^20 exp(-n^0.04/18) ≤ 1/2`, so
+  `P(gap ≤ n^(-0.77)) ≤ 4 n^(-0.01)`.
+
+Doubts and findings about the paper's sketch after session 4.
+
+- No error found in steps 2, 3 and 5. The exponent check of Section 5.2 (`b √η = b^0.76`,
+  `1/η = b^0.48`, `b η = b^0.52`) is now machine checked.
+- The margin is as thin as the plan said: the probability of a small gap is `4 n^(-0.01)` plus
+  an exponentially small term, and `N` in `spectral_estimates` is not explicit. It comes from
+  three limits and is astronomically large (the bound needs `n^0.01` large and
+  `n^20 exp(-n^0.04/18)` small). The theorem is asymptotic, as the paper's is.
+- Appendix B as a whole is correct as far as these statements go. The places where the sketch
+  was silent (simplicity of `λ₁`, integrability of the resolvent sum, measurability of the
+  eigenvalues) are all closed.
+
+What is still to be done around C6. None of it is an open mathematical step.
+
+1. Interface. `‖A‖ ≤ 4` is stated as `|lam A k| ≤ 4` for all `k`, and the eigenvalues are those
+   of the Hermitian part (the matrix is Hermitian almost surely, `gaussHerm_isHermitian`). When
+   C2 and C3 are written they may want the operator norm, the Rayleigh form (`bil`), or
+   Mathlib's `eigenvalues`; `abs_bil_le_of_row_col`, `bil_le_topEig_mul` and `exists_perm` are
+   the bridges. Expect a few dozen lines, written with the consumer.
+2. The model. `gaussHerm n v` is the Hermitian part of a matrix of independent complex Gaussians
+   (session 1). That its entries have the paper's description is still not proved; C4 needs
+   only invariance under conjugation and entrywise phases.
+3. Review. The new declarations are not in `accepted_declarations.txt` and no fidelity review
+   has looked at `spectral_estimates`. A reviewer should check the statement against Section 5
+   of the paper before anything downstream cites it.
+
+Gate and merge: see the commit log of `r4/xiao-indep`. Local `main` was merged into the branch
+first (a fast-forward), the gate was run on the branch, and again on `main` after the merge.
+Nothing was pushed.
+
+Budget, honestly. Session 4 did what session 3 estimated at 3 to 5 sessions: steps 2, 3 and 5.
+Step 3, named as the last real risk, went through in one sitting because the differential
+equation is needed only as one identity between two power sums. C6 used 4 sessions of the 6 in
+the stop rule and about 4,700 lines (plan: 3,700 to 6,200 lines, 6 to 9 sessions). For C6 itself
+I expect zero to one more session, for item 1 above, and it is better spent while writing C2.
+"C6 lands within 9 sessions" in Section 8 is settled: it landed. The whole project (Section 4)
+is otherwise untouched: C4, C5, C2, C3, C1, C7, Parts A and B and the assembly are all still to
+be written, 20 to 32 sessions by the plan's own count, and C3 (asymptotic, 1,800 to 2,800 lines)
+is now the largest single item.
