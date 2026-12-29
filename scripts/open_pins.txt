@@ -1,0 +1,17 @@
+# Declarations that may use `sorry`, one fully qualified name per line.
+# Adding a name needs the owner's sign-off (docs/ladder/lock-approvals.md). Removing a
+# discharged pin is always allowed; its statement stays locked.
+SATurday.ProofComplexity.AC0pFregeFrontier.r4_target
+FDegFrontier.log2_degree_target
+FBridgeFrontier.depth1_tseitin_target
+BKZFrontier.swphp_tseitin_degree_target
+BKZRetractFrontier.rwphp_tseitin_degree_target
+ConnerydFrontier.random_kcnf_crit
+SATurday.ProofComplexity.CuttingPlanesFrontier.monoReal_clique_lb
+SATurday.ProofComplexity.TseitinFrontier.exists_cubic_hasExpansion_family
+SATurday.ProofComplexity.TseitinFrontier.exists_tseitin_expander_hard_family
+SATurday.ProofComplexity.CSExpansionFrontier.boundaryCovered_of_eraseMinimal
+SATurday.ProofComplexity.CSExpansionFrontier.cs_expansion_width_lower_bound
+SATurday.ProofComplexity.CSExpansionFrontier.exists_cs_expanding_3cnf
+SATurday.ProofComplexity.CSExpansionFrontier.exists_cs_clause_expanding_3cnf_cluster23
+SATurday.ProofComplexity.CSExpansionFrontier.exists_spreads_matchable_unsat_random3CNF
