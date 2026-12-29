@@ -160,6 +160,8 @@ import Theory.ProofComplexity.GaussHermWeyl
 import Theory.ProofComplexity.GaussHermSpectrum
 import Theory.ProofComplexity.GaussHermCharPoly
 import Theory.ProofComplexity.GaussHermBulk
+import Theory.ProofComplexity.GaussHermGap
+import Theory.ProofComplexity.GaussHermGapLimit
 
 /-!
 # SATurday Theory Library
