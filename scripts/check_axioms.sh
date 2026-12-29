@@ -3,7 +3,8 @@
 #
 # Acceptance bar (docs/p-vs-np-proof-standards.md):
 #   1. lake build succeeds.
-#   2. No sorry outside Frontier-marked files in the accepted tree.
+#   2. No sorry outside the declarations listed in scripts/open_pins.txt, no
+#      project axiom, no locked statement changed (scripts/statement_lock.txt).
 #   3. Every declaration in scripts/accepted_declarations.txt depends only on the
 #      three standard axioms: propext, Classical.choice, Quot.sound.
 #
@@ -30,31 +31,19 @@ BUILD_LOG="$(mktemp -t axiom-gate-build.XXXXXX)"
 lake build > "$BUILD_LOG" 2>&1
 BUILD_STATUS=$?
 tail -5 "$BUILD_LOG"
-rm -f "$BUILD_LOG"
 if [ $BUILD_STATUS -ne 0 ]; then
   echo "[axiom-gate] FAIL: lake build failed (exit $BUILD_STATUS)"
   exit 1
 fi
 echo "[axiom-gate] build OK"
 
-# ------------------------------------------------- 2. sorry quarantine scan ---
-# Convention: work-in-progress files must contain a namespace marker 'Frontier'.
-# Any sorry in a file without the marker fails the gate.
-echo "[axiom-gate] step 2: sorry scan (Frontier quarantine)"
-SORRY_FILES=$(rg -l "sorry" --glob "*.lean" Theory 2>/dev/null || true)
-FRONTIER_COUNT=0
-for f in $SORRY_FILES; do
-  if rg -q "Frontier" "$f"; then
-    N=$(rg -c "sorry" "$f")
-    FRONTIER_COUNT=$((FRONTIER_COUNT + N))
-    echo "[axiom-gate] quarantined frontier sorries: $f ($N)"
-  else
-    echo "[axiom-gate] FAIL: sorry outside Frontier namespace in $f"
-    rg -n "sorry" "$f"
-    FAIL=1
-  fi
-done
-echo "[axiom-gate] accepted tree sorry violations: $FAIL (frontier sorries reported: $FRONTIER_COUNT)"
+# -------------------------- 2. per-declaration sorry check + statement lock ---
+# A sorry is allowed only inside a declaration listed in scripts/open_pins.txt.
+# Headline and pin statements are hashed in scripts/statement_lock.txt.
+# See docs/ladder/judiciary.md.
+echo "[axiom-gate] step 2: per-declaration sorry check and statement lock"
+python3 "$WORKSPACE/scripts/gate/gate.py" check "$BUILD_LOG" || FAIL=1
+rm -f "$BUILD_LOG"
 
 # ------------------------------------------------------- 3. axiom check -------
 echo "[axiom-gate] step 3: axiom check for accepted declarations"
@@ -120,7 +109,7 @@ if [ $PARSE_STATUS -ne 0 ]; then
 fi
 
 if [ $FAIL -eq 0 ]; then
-  echo "[axiom-gate] PASS: build green, accepted tree sorry free, axioms within {propext, Classical.choice, Quot.sound}"
+  echo "[axiom-gate] PASS: build green, sorries only in open pins, statement lock unchanged, axioms within {propext, Classical.choice, Quot.sound}"
   exit 0
 else
   echo "[axiom-gate] FAIL: see messages above"
