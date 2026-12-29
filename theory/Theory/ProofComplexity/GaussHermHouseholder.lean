@@ -137,6 +137,93 @@ def householder (n : ℕ) : UChoice n where
   W c := ⟨hhMat n c, hhMat_mem_unitaryGroup n c⟩
   measurable := measurable_hhMat n
 
+theorem l2_sq {n : ℕ} (c : Fin n → ℂ) : l2 c ^ 2 = ∑ i, ‖c i‖ ^ 2 := by
+  unfold l2
+  rw [EuclideanSpace.norm_sq_eq]
+
+/-- The Householder matrix maps `c` to `‖c‖ e₀`. -/
+theorem hhMat_mulVec {n : ℕ} (c : Fin (n + 1) → ℂ) :
+    hhMat (n + 1) c *ᵥ c = fun i => if i = 0 then (l2 c : ℂ) else 0 := by
+  simp only [hhMat]
+  set θ := conj (phase (c 0)) with hθ
+  set r : ℝ := l2 c with hr
+  set u : Fin (n + 1) → ℂ := fun i => θ * c i - if i = 0 then (r : ℂ) else 0 with hu
+  have hθθ : conj θ * θ = 1 := by
+    rw [hθ, Complex.conj_conj, mul_comm]
+    exact conj_phase_mul_phase _
+  have hx0 : θ * c 0 = (‖c 0‖ : ℂ) := conj_phase_mul_self _
+  have hu0 : u 0 = (‖c 0‖ : ℂ) - r := by simp [hu, hx0]
+  have hcu0 : conj (u 0) = (‖c 0‖ : ℂ) - r := by
+    rw [hu0]
+    simp
+  have huk : ∀ k, k ≠ 0 → u k = θ * c k := fun k hk => by simp [hu, hk]
+  have hr2 : ((r : ℂ)) ^ 2 = ∑ k, (‖c k‖ : ℂ) ^ 2 := by
+    have := l2_sq c
+    rw [← hr] at this
+    exact_mod_cast this
+  have hS : ∑ k, conj (u k) * (θ * c k) = (r : ℂ) ^ 2 - (r : ℂ) * (‖c 0‖ : ℂ) := by
+    have h1 : ∀ k, conj (u k) * (θ * c k)
+        = (‖c k‖ : ℂ) ^ 2 - (if k = 0 then (r : ℂ) * (‖c 0‖ : ℂ) else 0) := by
+      intro k
+      have hk2 := Complex.conj_mul' (c k)
+      by_cases hk : k = 0
+      · subst hk
+        rw [hcu0, hx0]
+        simp only [if_true]
+        ring
+      · rw [huk k hk]
+        simp only [hk, if_false, sub_zero, map_mul]
+        linear_combination (conj (c k) * c k) * hθθ + hk2
+    simp_rw [h1]
+    rw [Finset.sum_sub_distrib, ← hr2]
+    simp
+  have hN : ((∑ k, ‖u k‖ ^ 2 : ℝ) : ℂ) = 2 * ((r : ℂ) ^ 2 - (r : ℂ) * (‖c 0‖ : ℂ)) := by
+    have h1 : ∀ k, (‖u k‖ : ℂ) ^ 2 = conj (u k) * (θ * c k)
+        - (if k = 0 then ((‖c 0‖ : ℂ) - r) * r else 0) := by
+      intro k
+      rw [← Complex.conj_mul' (u k)]
+      by_cases hk : k = 0
+      · subst hk
+        rw [hcu0, hu0, hx0]
+        simp only [if_true]
+        ring
+      · rw [huk k hk]
+        simp only [hk, if_false, sub_zero]
+    push_cast
+    simp_rw [h1]
+    rw [Finset.sum_sub_distrib, hS]
+    simp
+    ring
+  funext i
+  simp only [Matrix.mulVec, dotProduct, Matrix.smul_apply, reflMat, Matrix.sub_apply,
+    Matrix.one_apply, Matrix.vecMulVec_apply, smul_eq_mul, Pi.star_apply, Complex.star_def]
+  set a : ℂ := ((2 / ∑ k, ‖u k‖ ^ 2 : ℝ) : ℂ) with ha
+  have hterm : ∀ j, θ * ((if i = j then 1 else 0) - a * (u i * conj (u j))) * c j
+      = (if i = j then θ * c j else 0) - a * u i * (conj (u j) * (θ * c j)) := by
+    intro j
+    split_ifs <;> ring
+  simp_rw [hterm]
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hS, Finset.sum_ite_eq]
+  simp only [Finset.mem_univ, if_true]
+  have hui : θ * c i = u i + if i = 0 then (r : ℂ) else 0 := by simp [hu]
+  rw [hui]
+  by_cases h0 : (∑ k, ‖u k‖ ^ 2 : ℝ) = 0
+  · have hz : ‖u i‖ ^ 2 = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg fun k _ => sq_nonneg ‖u k‖).1 h0 i (Finset.mem_univ i)
+    have hz' : u i = 0 := by simpa using hz
+    rw [hz']
+    simp
+  · have hne : ((∑ k, ‖u k‖ ^ 2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast h0
+    have haS : a * ((r : ℂ) ^ 2 - (r : ℂ) * (‖c 0‖ : ℂ)) = 1 := by
+      have ha' : a = 2 / (2 * ((r : ℂ) ^ 2 - (r : ℂ) * (‖c 0‖ : ℂ))) := by
+        rw [ha, Complex.ofReal_div, hN]
+        norm_num
+      have hX2 : 2 * ((r : ℂ) ^ 2 - (r : ℂ) * (‖c 0‖ : ℂ)) ≠ 0 := by
+        rw [← hN]
+        exact hne
+      rw [ha', div_mul_eq_mul_div, div_eq_one_iff_eq hX2]
+    linear_combination (-(u i)) * haS
+
 end
 
 end GaussHerm
