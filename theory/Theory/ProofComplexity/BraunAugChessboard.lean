@@ -10,8 +10,8 @@ Credit. Port of K. Braun's third party development (arXiv 2609.23015, author's L
 `chessboard_homological_bound` by the closed first row star cover of the chessboard complex
 (the homological form of Bjorner, Lovasz, Vrecica, Zivaljevic, Chessboard complexes and matching
 complexes, J. London Math. Soc. 49 (1994)): the complex on an `a x b` board is augmented F2 acyclic
-through `nu(a,b) = min a (min b ((a+b+1)/3))`. His rank two intersection relabeling is routed here
-through `exactAt_subcomplex` directly instead of his chain equivalence.
+through `nu(a,b) = min a (min b ((a+b+1)/3))`. The proofs follow his closely and many lines are
+unchanged; his `starIntersectionChainEquiv` is omitted (see THIRD_PARTY_NOTICES.md).
 
 LOG: R4 BraunAugChessboard module (Phase 2.1 layer 6j)
 -/

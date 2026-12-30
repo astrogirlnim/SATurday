@@ -4,7 +4,7 @@ import Theory.ProofComplexity.BraunMomentChains
 /-!
 # Matching moment cycles (R4 Phase 2.1, layer 6c)
 
-Credit. Port, with our own proofs where they differ, of K. Braun (arXiv 2609.23015, author's Lean development) `MatchingMomentCycles.lean` (`lem:matching-marginal-cycle`): compatible lower matching moments form an augmented F2 cycle in cell count `s-1`. His filling statement `matching_moment_filling` rests on the chessboard homology and is here the explicit hypothesis `MatchingMomentFilling`.
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development) `MatchingMomentCycles.lean` (`lem:matching-marginal-cycle`): compatible lower matching moments form an augmented F2 cycle in cell count `s-1`. His filling statement `matching_moment_filling` rests on the chessboard homology and is here the explicit hypothesis `MatchingMomentFilling`.
 
 LOG: R4 BraunMatchingMomentCycles module (Phase 2.1 layer 6c)
 -/

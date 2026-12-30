@@ -6,7 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Affine parameter bounds (R4 Phase 2.1, layer 8a)
 
-Credit. Port, with our own proofs where they differ, of K. Braun (arXiv 2609.23015, author's Lean
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean
 development): `AffineParameterBounds.lean` (`uniformKernel`, `eventually_affine_parameters`: for
 fixed `a A d`, eventually in the bit length `l` the square condition, the kernel degree bound, the
 packing bound `4 (k - 1) < 2^l` and the board bound `2 (k (A (l+1)^d + 1)) - 1 <= 2^l` all hold with

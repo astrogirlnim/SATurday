@@ -4,7 +4,7 @@ import Theory.ProofComplexity.BraunBitPHPInitial
 /-!
 # Bit pigeonhole clause transfer to ordinary PC (R4 Phase 2.1, layer 5d)
 
-Credit. Port, with our own proofs, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `BitPHPClauseTransfer.lean` (`pigeonPair_card`, `compact_bitPHP_PC_transfer`,
 `usual_bitPHP_PC_transfer`): a finite affine dag refuting the compact pair clauses, or the usual
 bit PHP clauses, with `S` nodes yields one fixed complete old affine registry with at most

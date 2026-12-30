@@ -6,7 +6,7 @@ import Theory.ProofComplexity.BraunAffineFinite
 /-!
 # Affine clause registry (R4 Phase 2.1, layer 3d)
 
-Credit. Port, with our own proofs, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `AffineClauseRegistry.lean` (`PCClause`, `registryOld`, `registryInput`, `registryCoefficient`,
 `registryValue`, `registryPrefix`, `registrySystem`, `registry_input_degree`,
 `registry_prefix_identity`, `registry_value_degree`, `registry_prefix_degree`,

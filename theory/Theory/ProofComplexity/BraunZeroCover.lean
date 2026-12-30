@@ -6,7 +6,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Binary affine zero cover (R4 Phase 2.1, layer 4a)
 
-Credit. Port, with our own proofs, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `BinaryAffineZeroCover.lean` (`binary_affine_zero_cover`, `binary_affine_halves_translate`) and
 the clause vocabulary it introduces (`ParityClause`, `clauseHolds`, `clauseZero`,
 `clauseEntails`, `clause_not_holds`, `clause_zero_three`). If `A, B ⊨ D` semantically (both

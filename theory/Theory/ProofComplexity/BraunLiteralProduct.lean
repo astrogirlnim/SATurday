@@ -5,7 +5,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Products of affine literal complements (R4 Phase 2.1, layer 5a)
 
-Credit. Port, with our own proof, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `AffineLiteralProduct.lean` (`affine_literal_product_prefix`): an indexed product of complements
 of degree at most one polynomials has explicit telescoping coefficients of degree at most
 `n - 1`, including the empty family. Statement shape kept.

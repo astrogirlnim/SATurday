@@ -250,7 +250,8 @@ bound via homology of chessboard complexes. Main theorem as retrieved: `n+1` pig
 DAG-like Res(⊕) refutation has more than `exp(n/(32768 ℓ²))` clauses. Theorem and constants match
 `bitPHP_exponential`. Theorem numbers in the paper were not retrieved. The paper ships its own Lean development
 (files `AffineFamilyExclusion`, `BitPHPClauseTransfer`, `BitPHPExponential`, `BitPHPSuperpolynomial`, per the
-port plan `docs/ladder/rungs/r4-braun-port-plan.md`); our Lean is an independent re-proof of the statements.
+port plan `docs/ladder/rungs/r4-braun-port-plan.md`); our Lean is ported and adapted from that development (many proofs follow his closely and many lines are
+unchanged; see `THIRD_PARTY_NOTICES.md`), not an independent re-proof.
 The superpolynomial statement is Braun's `bitPHP_superpolynomial` (quoted from the port plan, not re-read from
 the paper). Our file's docstring says "statements keep his quantifier shape".
 
@@ -720,7 +721,7 @@ shape: `∃ n G` is chosen before `b, ρ, R`; thresholds depend on `ε` only thr
 
 | Source | Refereed? | AI assistance? |
 |--------|-----------|----------------|
-| Braun, arXiv:2609.23015 (19 Sep 2026) | No (arXiv preprint; no venue seen) | Abstract as retrieved says the proof was developed with substantial AI assistance within an open research framework (final section). The paper ships a Lean 4 development. The Lean re-proof here is independent code but follows the same proof architecture. |
+| Braun, arXiv:2609.23015 (19 Sep 2026) | No (arXiv preprint; no venue seen) | Abstract as retrieved says the proof was developed with substantial AI assistance within an open research framework (final section). The paper ships a Lean 4 development. The Lean here is ported and adapted from it, not independent code: many proofs follow his closely and many lines are unchanged (see `THIRD_PARTY_NOTICES.md`). |
 | Pang, arXiv:2610.00837 (30 Sep 2026) | No (arXiv preprint; one month old at writing) | arXiv abstract page as retrieved does not mention AI. A repo note (`r4-pang-plan.md`) says "AI-assisted proof; owner reports the audit is clean"; UNVERIFIED by this dossier. Pang's proof uses Braun's common-multiplier technique. |
 | Part-Tzameret, ITCS 2020; Comput. Complex. 30 (2021); arXiv:1806.09383 | Yes (conference and journal) | Not applicable |
 | Khaniki, ECCC TR20-034 (rev 3 2021); TOCL 2022 per secondary source | ECCC report; published version not checked | Not applicable |
@@ -779,7 +780,7 @@ Stated precisely, with nothing claimed beyond this table.
 
 | Result | Published antecedent | What is and is not new here |
 |--------|---------------------|-----------------------------|
-| Bit-PHP, Section 2 | Braun arXiv:2609.23015 (`exp(Ω(N/log² N))`, dag-like Res(⊕)); superseded by Pang Thm 7.2(e) (`exp(Ω(N))`, and for `p=2, r=1` Pang Section 7.1 says it improves Braun). | Not new mathematically and no longer the strongest known bound. It is an independent formal reproof of Braun's statement (same constants `32`, `32768`). Pang's bit-PHP bound is not formalized here. |
+| Bit-PHP, Section 2 | Braun arXiv:2609.23015 (`exp(Ω(N/log² N))`, dag-like Res(⊕)); superseded by Pang Thm 7.2(e) (`exp(Ω(N))`, and for `p=2, r=1` Pang Section 7.1 says it improves Braun). | Not new mathematically and no longer the strongest known bound. It is a port and adaptation of Braun's formal proof (same constants `32`, `32768`), not an independent reproof; see `THIRD_PARTY_NOTICES.md`. Pang's bit-PHP bound is not formalized here. |
 | Tree-like Res(lin F_p) on Tseitin, Section 3 | Part-Tzameret Cor. 46 (Boolean-edge formula, Ramanujan, `2^{Ω(dn)}`); Pang Thm 7.2(b) covers one-hot Tseitin. | Formalization of a published result for a different encoding (one-hot) on one explicit cubic family, with explicit constants (`1312`, `q(q+3)`). Composite `q` with `p ∤ q` is allowed (the degree lemma is proved over a primitive `q`-th root of unity, `ω^q = 1`); the cited sources state prime `q`. |
 | Dag-like almost quadratic, Section 4 | Khaniki, ECCC TR20-034, Cor. 3.2(1) (Boolean-edge). | Formalization, one-hot instance, explicit inequality. Superseded by Section 6 for the exponential bound. |
 | Boolean-edge AR chain, Section 5 | Alekhnovich-Razborov Thm 4.4/Cor. 4.5; Part-Tzameret. | Formalization of the exact AR formula on one explicit multigraph family `GGW m k`. Immunity constant `⌊(d+1)/q⌋` (Lean) versus AR's `⌊d/(4(q-1))⌋` is a (small) strengthening of one lemma, proved by the Beck-Li route; not a new theorem of independent interest. |

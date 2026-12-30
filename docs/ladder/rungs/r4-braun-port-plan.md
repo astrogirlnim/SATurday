@@ -2,8 +2,9 @@
 
 Source (credited in every ported docstring): K. Braun, bit pigeonhole lower bound for dag like
 resolution over parities (arXiv 2609.23015), Lean development read from the local build at
-`/Volumes/SSK Drive/braun-build/formalization` (read only, never copied wholesale, never
-committed). Headline there: `MathResearch.bitPHP_superpolynomial` (`claims/BitPHPSuperpolynomial.lean`):
+`/Volumes/SSK Drive/braun-build/formalization` (read only, never
+committed). Our Lean is ported and adapted from it: many proofs follow his closely and many lines
+are unchanged (see `THIRD_PARTY_NOTICES.md`). Headline there: `MathResearch.bitPHP_superpolynomial` (`claims/BitPHPSuperpolynomial.lean`):
 for every real `K > 0` and large `l`, every dag like Res(xor) refutation of the bit PHP CNF with
 `n = 2^l` holes and `n + 1` pigeons has more than `n^K` nodes. Total Lean size there is about 8900
 lines in `claims/` plus about 900 in `third-party-claims/` (chessboard homology).
@@ -146,7 +147,8 @@ No claim is weakened. Nothing here is certified; the gate status is reported sep
 
 * Each ported file carries a docstring crediting the Braun source file and statement; where our
   proof differs, say so. Theorem statements keep his quantifier shape so fidelity can be checked.
-* Do not import his modules; reprove in `Theory.ProofComplexity.*` with unique names.
+* Do not import his modules; port and adapt into `Theory.ProofComplexity.*` with unique names (many
+  proofs follow his closely and many lines are unchanged; see `THIRD_PARTY_NOTICES.md`).
 * An unproved layer is never stated as an axiom or `sorry` on the accepted tree; only `Prop`
   definitions (for example `BraunBitPHP`) and conditional corollaries.
 * Statement fidelity risk: his clause truth convention is `g x = 1`; ours is `lf S x = a`. The

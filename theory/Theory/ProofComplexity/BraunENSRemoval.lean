@@ -5,7 +5,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Simultaneous affine family removal (R4 Phase 2.1, layer 3c)
 
-Credit. Port, with our own proofs, of K. Braun (arXiv 2609.23015, author's Lean development):
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: K. Braun (arXiv 2609.23015, author's Lean development):
 `AffineFamilyRemovalWithUnits.lean` (`affine_family_removal_with_units`: complete finite
 dependent registry low/high affine ENS removal, each high block either a unit span certificate or
 literal degree `k-1` witnesses, with ordinary weighted PC budgets) and `AffineFamilyRemoval.lean`

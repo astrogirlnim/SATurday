@@ -7,7 +7,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Affine coefficient forms and their polynomial interface (Ladder Rung R4, Phase 2.1, layer 1a)
 
-Credit. This file ports, in our own words and proofs, the statements of K. Braun, bit pigeonhole
+Credit. Ported and adapted from the Noemesis development; many proofs follow the source closely and many lines are unchanged (see THIRD_PARTY_NOTICES.md). Source: the statements of K. Braun, bit pigeonhole
 lower bound for dag like resolution over parities (arXiv 2609.23015), as formalized in the
 author's Lean development: `AffineForm.lean` (`affinePolynomial_eval`, `affinePolynomial_degree`,
 `affineValue_ext`, `affinePolynomial_injective`, `affineFormOfMap_value`, `affinePolynomial_unit`)
