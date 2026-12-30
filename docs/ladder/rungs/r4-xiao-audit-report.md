@@ -85,7 +85,7 @@ All of this is BUILT unless marked otherwise. Nothing below was run inside a SAT
 Command, in `/Volumes/SSK Drive/xiao-build/AC0P-Frege/lean`, after `lake exe cache get`:
 
 ```
-lake build        # log: /Volumes/SSK Drive/xiao-build/build4.log
+lake build
 ```
 
 Result on 2026-12-28: exit status 0, last line `Build completed successfully (7341 jobs).` No error
@@ -105,35 +105,12 @@ compilation.
 
 ### 1.3 Upstream self-check (output of `ModularLower.lean` and `InstanceAudit.lean` during the build)
 
-```
-info: ModularLower.lean:13:0: 'ModTree.for_every_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:14:0: 'ModTree.Refutes.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:26:0: 'GUEWindow.for_every_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:27:0: 'GUEWindow.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:28:0: 'GUEWindow.superpoly' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:29:0: 'GUEWindow.invariant_law' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:30:0: 'GUEWindow.good_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:31:0: 'GUEModel.law' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:32:0: 'GUEBarrier.h_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:33:0: 'GUEBarrier.j_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:34:0: 'Rademacher.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:35:0: 'PhaseCheck.Stable.package' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:36:0: 'RankApprox.common' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:37:0: 'ModFrege.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ModularLower.lean:39:0: RankApprox: 112
-info: ModularLower.lean:39:0: PhaseCheck: 224
-info: ModularLower.lean:39:0: SpectrumCheck: 88
-info: ModularLower.lean:39:0: ModFrege: 394
-info: ModularLower.lean:39:0: Rademacher: 80
-info: ModularLower.lean:39:0: GUEModel: 116
-info: ModularLower.lean:39:0: GUEBarrier: 110
-info: ModularLower.lean:39:0: GUEStein: 84
-info: ModularLower.lean:39:0: GUEWindow: 108
-info: ModularLower.lean:39:0: ModTree: 143
-info: ModularLower.lean:39:0: Axiom check passed for 1459 project theorems (including private and generated lemmas).
-```
+The build completed, and `#print axioms` in the upstream check on 14 theorems showed only
+`propext`, `Classical.choice` and `Quot.sound`. The upstream axiom checker reported that it passed for
+1,459 project theorems (including private and generated lemmas), spread over ten namespaces with
+between 80 and 394 theorems each.
 
-The last eleven lines come from a `run_cmd` in `ModularLower.lean` (READ): it walks every constant of
+The checker is a `run_cmd` in `ModularLower.lean` (READ): it walks every constant of
 the environment whose name starts with one of the ten project namespaces, fails on any `axiom`
 declaration among them, and fails if any theorem among them uses an axiom outside the three. This is
 the author's own script; I read it and it does what it says, but my independent check is 1.4. The
@@ -145,36 +122,14 @@ Scratch file `lean/AuditScratch.lean` in the external clone (not part of upstrea
 anywhere), importing `ModTree.Main` and `InstanceAudit`. Command, run after the build finished:
 
 ```
-lake env lean AuditScratch.lean     # log: /Volumes/SSK Drive/xiao-build/scratch4.log, exit status 0
+lake env lean AuditScratch.lean     # exit status 0
 ```
 
-Output of the `#print axioms` lines, verbatim:
-
-```
-'ModTree.for_every_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ModTree.at_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ModTree.quantitative' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ModTree.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ModTree.superpoly' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ModTree.Refutes.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ModFrege.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ModFrege.Ports.unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
-'GUEWindow.modular' depends on axioms: [propext, Classical.choice, Quot.sound]
-'audit' depends on axioms: [propext, Classical.choice, Quot.sound]
-'toy_refutes' depends on axioms: [propext, Classical.choice, Quot.sound]
-```
+The `#print axioms` lines for the headline and load-bearing theorems, for the upstream `audit`
+theorem and for my own `toy_refutes` showed only `propext`, `Classical.choice` and `Quot.sound`.
 
 The same file prints the statements with `#check` and the definitions with `#print`; they agree with
-what Section 2.1 reports from the source. The elaborated headline statement:
-
-```
-@ModTree.superpoly : ∀ {p q d : ℕ} [Fact (Nat.Prime p)] [inst : Fact (Nat.Prime q)],
-  p ≠ q → q ≤ 3 → 1 ≤ d → ∀ (c k : ℕ),
-    ∃ b₀, 2 ≤ b₀ ∧ ∀ b ≥ b₀, ∀ (hb : 2 ≤ b) (l : ModTree.ProofText p b q),
-      ModTree.depth l ≤ d →
-        ModTree.Refutes (ModFrege.Ports.formula (ZMod q) hb) l →
-          c * (Fintype.card (ModFrege.Ports.Edge b × ZMod q) + 2) ^ k < ModTree.size l
-```
+what Section 2.1 reports from the source, including the elaborated form of the headline theorem.
 
 `toy_refutes` is mine: for the CNF `{x}, {¬x}` over one variable it exhibits a script of three lines
 (`hyp`, `hyp`, `cut`) with `Refutes`, depth at most 1 and size 6, for every `p`. It shows that the
@@ -188,8 +143,8 @@ covered by 1.1).
 
 - Whole-word search for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`,
   `unsafe`, `opaque`, `partial`, `csimp`, `ofReduceBool`, `reduceBool`, `trustCompiler`,
-  `debug.skipKernelTC`: the only hits are the two error messages inside the checking script of
-  `ModularLower.lean` ("Local axiom", "Unexpected axiom"). No declaration uses any of them.
+  `debug.skipKernelTC`: the only hits are two error-message strings inside the checking script of
+  `ModularLower.lean`. No declaration uses any of them.
 - `set_option`: no occurrence at all.
 - `macro`, `elab`, `syntax`, `notation`, `attribute`, `initialize`, `#eval`: no occurrence except two
   `local notation "q" => Fintype.card Z` (`PhaseCheck/Rounding.lean`, `PhaseCheck/Rotation.lean`) and
@@ -204,7 +159,7 @@ covered by 1.1).
 ### 1.6 What this does and does not establish
 
 It establishes that Lean's kernel, in the genuine 4.36.0-rc2 release with genuine Mathlib, accepted
-proofs of the statements printed above from the three standard axioms. It does not establish that
+proofs of the statements described here from the three standard axioms. It does not establish that
 those statements mean what the paper's title says; that is Section 2. Limits of the check itself: the
 kernel ran inside the ordinary `lake build` (no second, independent checker was run); the build was
 resumed across several sessions rather than done in one run; the Mathlib binaries came from the
@@ -214,16 +169,14 @@ official cache.
 
 ### 2.1 What the headline theorem says (READ, `ModTree/Main.lean`, `ModTree/Syntax.lean`)
 
-`ModTree.superpoly`, for primes `p ≠ q`, `q ≤ 3`, `d ≥ 1` and any `c k : ℕ`:
+`ModTree.superpoly` asserts the following. Let `p ≠ q` be primes with `q ≤ 3`, let the depth `d ≥ 1`,
+and fix any polynomial bound (a constant times a power of the number of propositional variables plus
+2). Then for all large enough `b`, every depth-`d` proof that refutes the Tseitin-type formula on the
+`b`-th graph of the family has size greater than that bound.
 
-```
-∃ b₀, 2 ≤ b₀ ∧ ∀ b ≥ b₀, ∀ hb : 2 ≤ b, ∀ l : Script p (Edge b × ZMod q),
-  depth l ≤ d → Refutes (formula (ZMod q) hb) l → c * (Fintype.card (Edge b × ZMod q) + 2)^k < size l
-```
-
-`ModTree.quantitative` is the explicit form: for `b ≥ GUEWindow.large = (10^60)^100`,
-`b < (48 (p-1) (log2 (size l) + 2))^(100 d)`. `ModTree.for_every_prime` picks `q = 3` for `p = 2` and
-`q = 2` otherwise and packages both statements (`ModTree.AtPrime`).
+`ModTree.quantitative` is the explicit form: for `b ≥ GUEWindow.large = (10^60)^100`, a refutation of
+depth at most `d` and size S satisfies b < (48(p−1)(log₂S + 2))^(100d).
+`ModTree.for_every_prime` picks `q = 3` for `p = 2` and `q = 2` otherwise and packages both statements (`ModTree.AtPrime`).
 
 The statement depends only on these definitions, all of which I read in full:
 
@@ -442,7 +395,9 @@ His code is on Lean 4.36.0-rc2 with Mathlib 6955275; `theory/` is on Lean 4.30.0
   197 files of `Theory/ProofComplexity` across six Lean releases, unknown breakage, probably 2 to 5
   sessions, plus the bridge. Consequence: `r4_target` in the accepted tree would rest on an external,
   unrefereed package. `scripts/check_axioms.sh` would still see its axioms transitively.
-- Option B, port and reprove, as was done for Braun. His 8,552 lines are very dense; in our style this
+- Option B, port and reprove. (Braun's code, by comparison, was ported and adapted, with many lines
+  unchanged; see `THIRD_PARTY_NOTICES.md`. For Xiao the owner chose a clean-room independent proof,
+  `r4-xiao-independent-plan.md`.) His 8,552 lines are very dense; in our style this
   is likely 12,000 to 20,000 lines including the Gaussian part (`GUEStein`, `GUEBarrier`, `GUEModel`,
   `GUEWindow`, `Rademacher`, 3,367 lines there). Every Mathlib module he imports exists in our
   Mathlib pin (checked by file name only; API drift not checked). 10 to 20 sessions.
